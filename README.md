@@ -1,7 +1,13 @@
-# SLM-AOD lensing correction: simulation and visualization code (updated 2026-12-15)
+# SLM-AOD lensing correction: simulation and visualization code (updated 2026-12-15, evening)
 
 Cs tweezer transport: a static SLM hologram cancels the cylindrical lens an AOD makes when its RF is chirped.
 Results are documented on the Notion pages "Cylindrical Lensing Correction".
+
+> **Metric note (2026-12-15).** Every "focus shift" z in this code before `atomdyn/` (prac.py, tol*.py, the 2 zR criterion,
+> the P* tolerance window, the 4100 comparison, endfix/) is the brightest point of the 1D scan-axis intensity, i.e. the
+> focus of the scan-axis line focus. It is not where the atom sits: the trap bottom is the maximum of the 3D intensity
+> (scan axis x static-tone axis), and near the move ends the line focus is a flat ~2 zR plateau whose "peak" is set by
+> ripples. `atomdyn/` replaces the 2 zR rule with the energy a classical Cs atom gains in the full 2D (x, z) potential.
 
 ## Setup
 
@@ -65,16 +71,20 @@ Run these from inside the folder named (several scripts load prac.py from the cu
 tilt2 = simulator (aodsim.py), tilted SLM model (tiltsim.py), fringing efficiency (effT.py) ·
 audit = speed limits, tolerances, 912 nm checks, G&H 4100 · sep / sep912 = deflection, separation, walk, P* ·
 pix = pixelation · aoi = LC angle model · mc = Monte Carlo · checks = 2026-12-14 checks · viz, video2, aodphase,
-pstar2 = visualizations · seq = timing diagram · layout912 = setup layout.
+pstar2 = visualizations · seq = timing diagram · layout912 = setup layout · atomdyn = 2D trap + atom dynamics (the speed criterion) · endfix = plan B (superseded).
 Bundles named `*_2026-12-1x.py` in audit are concatenated copies kept in the Claude project; run the single files.
 
 ## Known model limits
 
-1D scan-axis model; paraxial objective; flyback width assumed (10 um); no AOD-aperture clip except in clipchk*.py
-(a hard 15 mm clip moves the setup limit from 694 to 786 us); axial atom dynamics not yet in the speed criterion
-(checks/axial_kick_estimate.py is a coarse first estimate).
+1D scan-axis model (atomdyn/ multiplies it by an ideal Gaussian for the static-tone axis, separable pupil); paraxial
+objective; flyback width assumed (10 um); no AOD-aperture clip except in clipchk*.py and atomdyn (CLIP=1);
+checks/axial_kick_estimate.py is superseded by atomdyn/.
 
-## Plan B: hologram correction for the waiting-trap focus (endfix/, 2026-12-15)
+## Plan B: hologram correction for the waiting-trap focus (endfix/, 2026-12-15) - SUPERSEDED
+
+Superseded by atomdyn/: its premise (+1.52 / +1.22 zR waiting offset) is the line-focus metric. The real trap bottom of the
+waiting trap is only +0.14-0.20 zR from the static-trap plane (static tone on the other axis), so no hologram change is
+needed. Kept for reference only.
 
 The current hologram leaves the moving trap +1.52 / +1.22 zR from the nominal focal plane while it waits at the start / end
 of the 763 us move (the 2 mm SLM beam overlaps hologram regions written for the start of the acceleration).
@@ -94,3 +104,37 @@ Run everything from inside endfix/.
 Result (763 us, 912 nm setup): waiting focus +0.02 / +0.02 zR, worst |z| during the move 1.98 zR (base 1.85),
 largest focus change from the waiting position 2.00 zR (base 3.36), waiting depth 0.57 / 0.59 (base 0.68 / 0.67),
 efficiency and phase slope unchanged, waiting positions shift +0.47 / -0.88 um. Valid for the 763 us move only.
+
+## Atom dynamics: what the atom actually does (atomdyn/, 2026-12-15)
+
+`prof3.py` computes the 2D (x, z) focal intensity of the moving trap for the hologram designed for each move time T
+(P* re-optimized per T), every ~1.5 us, in a frame that follows the spot centroid. `dyn3.py` / `dyn4.py` multiply it by
+an ideal Gaussian for the static-tone axis, scale the RF power so the waiting trap has depth Uw, and integrate a
+classical Cs atom in x and z (RK4, 20 ns), starting at rest at the trap bottom, including the RF-sweep and centroid
+accelerations. Output: energy above the final trap bottom 150 us after the move. Checks: a static potential gives 0.0 uK;
+halving the time sampling changes nothing. `glitch.py` shows the two hot spots (about 1.3 um apart, offset in z) whose
+brightness swaps near tau = 0.16 and 0.85 - the reason a 1D "max over x" profile is unusable.
+
+    cd atomdyn
+    TS=694,763,900 python prof3.py          # ~3 min per T (CLIP=1 for the hard 15 mm AOD aperture: ~10 min per T)
+    python dyn4.py "q_T*.npz"               # or "c_T*.npz" for the clipped runs; writes dyn4.json
+
+Results, 912 nm setup (G&H 4085, 2 mm SLM beam, 20 deg), full band, current hologram; energy in uK after the move
+at Uw = 0.5 / 1 / 2 mK and the worst over 0.5-2 mK (the energy is resonant in Uw, so design against the worst):
+
+| T (us) | no AOD clip | worst | 15 mm AOD clip | worst |
+| --- | --- | --- | --- | --- |
+| <= 400 | lost at all depths | - | - | - |
+| 500 | lost / lost / 23 | lost below 1.4 mK | - | - |
+| 694 | 6 / 22 / 3 | 25 (lost <= 0.4 mK) | 28 / 1.3 / 0.0 | 28 (lost at 0.3 mK) |
+| 763 | 5 / 1 / 1 | 15 | 0.1 / 0.1 / 0.0 | 0.4 |
+| 800 | - | - | 0.6 / 0.0 / 0.0 | 0.6 |
+| 900 | 0.5 / 0.1 / 0.1 | 1.5 | 0.1 / 0.0 / 0.0 | 0.1 |
+| 1000 | 1.6 / 0.1 / 0.0 | 1.6 | 0.0 | 0.0 |
+| >= 1200 | < 0.1 | 0.1 | < 0.1 | < 0.1 |
+
+Waiting trap: bottom +0.14-0.20 zR (0.2-0.3 um) from the static-trap focal plane and 0.4-0.6 um sideways from the spot
+centroid (RF calibration); normal-mode frequencies 0.64-0.70 (soft, mostly axial) and 0.65-0.75 (stiff, mostly radial)
+of an ideal Gaussian trap of the same depth. Peak intensity during the move 0.89-1.25 of the waiting trap.
+Results: `results/dyn4_noclip.json`, `results/dyn4_clip.json`. Not included: thermal initial motion (adds the same energy
+on average), circular objective aperture (separable model), RF-power ramps.

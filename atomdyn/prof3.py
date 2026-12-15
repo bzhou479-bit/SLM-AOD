@@ -1,0 +1,39 @@
+import os as _os; ROOT=_os.environ.get("SLMAOD_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))); HERE=_os.path.dirname(_os.path.abspath(__file__))
+"""2D (x,z) trap intensity of the moving tweezer for the current hologram designed for move time T.
+x is measured from the smooth frame xc(t) = power centroid of the focal spot (lateral position the RF+hologram deliver).
+Across-move axis (static tone) factor 1/sqrt(1+z^2) is applied later."""
+import os,sys,numpy as np,time
+os.chdir(ROOT+'/audit'); sys.argv=['x']
+exec(open('prac.py').read().split("out={}")[0])
+S,sim,B=build(CFG["GH_912_2.0_b20"]); effT.B=B; D=S.D_full(); lam=aodsim.LAM
+CLIP=os.environ.get('CLIP')=='1'
+if CLIP:   # hard 15 mm AOD aperture, as in audit/clipchk3.py
+    S.A=15e-3; S.clip=True; sim=Sim(S,N=4096,dx=4e-6,zspan=25,nz=201); sim.refine=True
+Xo=S.M_post*sim.xi; zg=np.linspace(-5,5,101)*S.zR; xr=np.linspace(-4,4,81)*S.w0
+def run(T):
+    tr=Trajectory(S.B_eff(D),T); ph,_=holo_tilted(S,tr,B,x); fn=holo_fn(x,ph)
+    C=[];A=[];V=[]
+    for tau in taus:
+        t=tau*T; Ep=pupil_tilt(sim,tr,t,fn,B); I=abs(Ep)**2; F=abs(np.fft.fft(Ep))**2
+        th=theta_P(S,tr.fdev(t)); u0=np.sin(th)/lam; vx=u0/np.sqrt(1/lam**2-u0**2)
+        C.append((I*sim.xi).sum()/I.sum()); A.append(lam*(F*sim.u).sum()/F.sum()); V.append(vx)
+    C,A,V=map(np.array,(C,A,V)); ss=np.linspace(0,S.d,226); s=float(ss[np.argmin([np.abs(C+q*(V+A)).max() for q in ss])])
+    def pupil(t):
+        Ep=pupil_tilt(sim,tr,t,fn,B); th=theta_P(S,tr.fdev(t)); u0=np.sin(th)/lam; vx=u0/np.sqrt(1/lam**2-u0**2)
+        u0=vx/np.sqrt(1+vx**2)/lam; kz0=np.sqrt(1/lam**2-u0**2); kz=np.sqrt(np.maximum(1/lam**2-(sim.u+u0)**2,0))
+        return np.fft.ifft(np.fft.fft(Ep)*np.exp(2j*np.pi*s*(kz-kz0+sim.u*vx)))*(np.abs((sim.xi+s*vx)*S.M_post)<=RAP)
+    def centroid(Es):
+        n0=(sim.NP-sim.N)//2; F=np.zeros(sim.NP,complex); F[n0:n0+sim.N]=Es
+        P=np.abs(np.fft.fftshift(np.fft.fft(np.fft.ifftshift(F))))**2; return (P*sim.xa).sum()/P.sum()
+    def I2(Es,xc):
+        m=np.abs(Es)>1e-7*np.abs(Es).max(); E=Es[m]; X=Xo[m]
+        P=np.exp(-1j*np.pi*X[None,:]**2*zg[:,None]/(lam*S.f_obj**2))*E[None,:]
+        return np.abs(P@np.exp(-2j*np.pi*np.outer(X,xc+xr)/(lam*S.f_obj)))**2
+    g=sim.gauss.astype(complex); NORM=I2(g,centroid(g)).max()
+    st=max(1.5e-6,T/500); ts=np.arange(-20e-6,T+20e-6+st/2,st); I=np.zeros((len(ts),len(zg),len(xr)),np.float32); XC=np.zeros(len(ts))
+    t0=time.time()
+    for i,t in enumerate(ts):
+        Es=pupil(t); XC[i]=centroid(Es); I[i]=I2(Es,XC[i])/NORM
+    np.savez(f"{HERE}/{'c' if CLIP else 'q'}_T{T*1e6:.0f}.npz",ts=ts,zg=zg,xr=xr,I=I,XC=XC,zR=S.zR,w0=S.w0,T=T,s=s)
+    print(f"T={T*1e6:.0f} us s={s*1e3:.1f} mm samples={len(ts)} {time.time()-t0:.0f}s",flush=True)
+for T in [float(a)*1e-6 for a in os.environ['TS'].split(',')]: run(T)
