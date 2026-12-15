@@ -3,11 +3,11 @@
 Cs tweezer transport: a static SLM hologram cancels the cylindrical lens an AOD makes when its RF is chirped.
 Results are documented on the Notion pages "Cylindrical Lensing Correction".
 
-> **Metric note (2026-12-15).** Every "focus shift" z in this code before `atomdyn/` (prac.py, tol*.py, the 2 zR criterion,
-> the P* tolerance window, the 4100 comparison, endfix/) is the brightest point of the 1D scan-axis intensity, i.e. the
-> focus of the scan-axis line focus. It is not where the atom sits: the trap bottom is the maximum of the 3D intensity
-> (scan axis x static-tone axis), and near the move ends the line focus is a flat ~2 zR plateau whose "peak" is set by
-> ripples. `atomdyn/` replaces the 2 zR rule with the energy a classical Cs atom gains in the full 2D (x, z) potential.
+> **Speed criterion (2026-12-15, evening): Caltech's no-split criterion applied to the real 3D trap** (`atomdyn/trapsplit.py`).
+> Every "focus shift" z elsewhere in this code (prac.py, tol*.py, the 2 zR rule, the P* tolerance window, the 4100
+> comparison, endfix/) is the brightest point of the 1D scan-axis intensity, i.e. the line focus. For a pure defocus of
+> one axis it is Caltech's splitting proxy; for the corrected beam it is not (near the move ends the line focus is a flat
+> ~2 zR plateau). The trap-limited speed below replaces it. Heating (atom dynamics) is a separate check, not applied.
 
 ## Setup
 
@@ -71,7 +71,7 @@ Run these from inside the folder named (several scripts load prac.py from the cu
 tilt2 = simulator (aodsim.py), tilted SLM model (tiltsim.py), fringing efficiency (effT.py) ·
 audit = speed limits, tolerances, 912 nm checks, G&H 4100 · sep / sep912 = deflection, separation, walk, P* ·
 pix = pixelation · aoi = LC angle model · mc = Monte Carlo · checks = 2026-12-14 checks · viz, video2, aodphase,
-pstar2 = visualizations · seq = timing diagram · layout912 = setup layout · atomdyn = 2D trap + atom dynamics (the speed criterion) · endfix = plan B (superseded).
+pstar2 = visualizations · seq = timing diagram · layout912 = setup layout · atomdyn = trap-limited speed (trapsplit.py) + atom dynamics · endfix = plan B (superseded).
 Bundles named `*_2026-12-1x.py` in audit are concatenated copies kept in the Claude project; run the single files.
 
 ## Known model limits
@@ -105,7 +105,44 @@ Result (763 us, 912 nm setup): waiting focus +0.02 / +0.02 zR, worst |z| during 
 largest focus change from the waiting position 2.00 zR (base 3.36), waiting depth 0.57 / 0.59 (base 0.68 / 0.67),
 efficiency and phase slope unchanged, waiting positions shift +0.47 / -0.88 um. Valid for the 763 us move only.
 
-## Atom dynamics: what the atom actually does (atomdyn/, 2026-12-15)
+## Trap-limited speed (atomdyn/trapsplit.py, 2026-12-15)
+
+Criterion (Caltech's, applied to the trap the atom sees): at every instant of the move the 3D trap intensity
+- scan-axis x-z intensity from the full model (AOD, tilted-SLM hologram, T2 imaging P*, 20 mm objective aperture)
+  times the static-tone axis factor 1/sqrt(1+(z/zR)^2) -
+must have a single maximum: no second local maximum >= 50% of the main peak behind a dip >= 1% of the peak.
+Grid 0.05 zR x 0.05 w0 over +-6 zR, +-6 w0; saddle (dip) found by 8-neighbour connectivity; 200 instants per move.
+1% of a 1 mK trap is ~10 uK (~10 axial quanta); shallower dips are aperture ripple on a flat-topped spot, not a double
+well. The verdicts do not change between 0.5% and 2% (the secondary maximum never exceeds 42% before the SLM limit).
+Hologram slopes above ~700 rad/mm alias on the 4 um pupil grid (a comb of spots ~0.9 w0 apart): use FINE=1 below ~340 us.
+
+    cd atomdyn
+    MODE=holo TS=350,400,450 python trapsplit.py            # CLIP=1 for the hard 15 mm AOD aperture
+    FINE=1 SUF=_310 MODE=holo TS=310 python trapsplit.py    # near the SLM Nyquist limit
+    MODE=plain TS=4500,5000 python trapsplit.py             # calibration: plain AOD
+    python split_summary.py
+
+Results, 912 nm setup (G&H 4085, 2 mm SLM beam, 20 deg), full band:
+
+| Move | Verdict | Largest secondary max | True distance, avg speed | Hologram slope |
+| --- | --- | --- | --- | --- |
+| Plain AOD 4.0 / 4.5 ms (line focus 3.2 / 2.8 zR) | split | 1.00 | 557 um | - |
+| Plain AOD 5.0-7.0 ms (line focus 2.6-1.8 zR) | single | 0 | 557 um, <= 0.11 m/s | - |
+| Hologram 450 / 400 / 350 us (also with the 15 mm clip at 350, 400) | single | 0.35 / 0.38-0.40 / 0.41-0.42 | 842 / 904 / 1002 um; 1.9 / 2.3 / 2.9 m/s | 401 / 490 / 629 rad/mm |
+| Hologram 335 / 320 / 310 us (2 um grid) | single | 0.42 / 0.42 / 0.41 | 1048 / 1093 / 1133 um; up to 3.7 m/s | 689 / 761 / 818 rad/mm |
+| Hologram < ~310 us | not displayable: slope > GAEA pixel Nyquist pi/3.74 um = 840 rad/mm | | | |
+
+- Plain AOD: the real 3D trap splits between 4.5 and 5.0 ms (line focus 2.6-2.8 zR); Caltech's line-focus 2 zR (6.4 ms,
+  0.087 m/s) is a conservative proxy for it.
+- Hologram: the trap never splits down to the SLM's own limit, so the trap-limited speed is set by the SLM pixel Nyquist:
+  ~310 us, ~1.1 mm, ~3.7 m/s (true distance from the analytic endpoint shift, which saturates at the Nyquist cap
+  lambda f_obj/(2 p M_post) ~ 290 um per end). The secondary maximum is a side lobe 2-3 w0 to the side, <= 42% of the main.
+- Not part of this criterion but binding in practice: the SLM first-order efficiency at the move ends (Efron fringing,
+  footprint averaged, worse end) is 0.28 / 0.08 / 0.00 at 310 us and 0.41 / 0.20 / 0.06 at 350 us for flyback widths
+  dX = 2 / 4 / 6 um (0.52 / 0.32 / 0.17 at 400 us). And a trap that does not split can still move faster than the atom
+  can follow (see the atom-dynamics section).
+
+## Atom dynamics (separate heating check, not the speed criterion; atomdyn/, 2026-12-15)
 
 `prof3.py` computes the 2D (x, z) focal intensity of the moving trap for the hologram designed for each move time T
 (P* re-optimized per T), every ~1.5 us, in a frame that follows the spot centroid. `dyn3.py` / `dyn4.py` multiply it by
@@ -136,5 +173,8 @@ at Uw = 0.5 / 1 / 2 mK and the worst over 0.5-2 mK (the energy is resonant in Uw
 Waiting trap: bottom +0.14-0.20 zR (0.2-0.3 um) from the static-trap focal plane and 0.4-0.6 um sideways from the spot
 centroid (RF calibration); normal-mode frequencies 0.64-0.70 (soft, mostly axial) and 0.65-0.75 (stiff, mostly radial)
 of an ideal Gaussian trap of the same depth. Peak intensity during the move 0.89-1.25 of the waiting trap.
+Caveats from the 2026-12-15 audit: the atom starts at rest; a single atom with a finite starting temperature (shot-to-shot
+spread of its initial motion) gains more energy and, at 0.5 mK with 30 uK, has a 2-6% loss probability at 763 us (none at
+900 us). Resonances are narrower than the 0.1 mK depth grid: on a 0.02 mK grid the worst case rises (900 us: 1.5 -> 6.5 uK).
 Results: `results/dyn4_noclip.json`, `results/dyn4_clip.json`. Not included: thermal initial motion (adds the same energy
 on average), circular objective aperture (separable model), RF-power ramps.
