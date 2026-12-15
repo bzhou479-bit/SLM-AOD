@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SLM hologram for the 912 nm setup move</title>
+<style>:root{--text-primary:#1a1a1a;--text-secondary:#666;--bg-neutral:#f2f2f0;--radius:8px}
+@media (prefers-color-scheme:dark){:root{--text-primary:#efefef;--text-secondary:#9c9c9c;--bg-neutral:#262624}body{background:#191919}}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;margin:14px;color:var(--text-primary);max-width:820px}
+.sr-only{position:absolute;left:-9999px}input[type=range]{accent-color:#1D9E75}</style></head><body>
+<h2 class="sr-only">Interactive to-scale view of the SLM hologram that cancels the AOD chirp lens during a 763 microsecond full-band move, with the beam footprint, local lens power and resulting focal shift.</h2>
+<div style="display:flex;align-items:center;gap:12px;margin:0 0 12px">
+<label for="tau" style="font-size:14px;color:var(--text-secondary)">Move progress</label>
+<input type="range" id="tau" min="0" max="40" step="1" value="12" style="flex:1">
+<span id="tout" style="font-size:14px;font-weight:500;min-width:150px;text-align:right"></span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px">
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:8px 12px"><div style="font-size:12px;color:var(--text-secondary)">AOD chirp lens, at P</div><div id="m1" style="font-size:18px;font-weight:500"></div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:8px 12px"><div style="font-size:12px;color:var(--text-secondary)">Hologram lens under the beam</div><div id="m2" style="font-size:18px;font-weight:500"></div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:8px 12px"><div style="font-size:12px;color:var(--text-secondary)">Focal shift, hologram on</div><div id="m3" style="font-size:18px;font-weight:500"></div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:8px 12px"><div style="font-size:12px;color:var(--text-secondary)">Focal shift, hologram off</div><div id="m4" style="font-size:18px;font-weight:500"></div></div>
+</div>
+<div style="font-size:12px;color:var(--text-secondary);margin:0 0 4px">SLM panel to scale, 15.36 × 8.64 mm (1920 × 1080 pixels of 8 µm); wrapped hologram phase, carrier not shown</div>
+<div style="position:relative;width:100%;height:262px"><canvas id="cp" role="img" aria-label="SLM panel with wrapped hologram phase and the beam footprint" style="width:100%;height:100%"></canvas></div>
+<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-secondary);margin:4px 0 12px">
+<span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;border:1.5px solid #D85A30"></span>Beam footprint (1/e²)</span>
+<span style="display:flex;align-items:center;gap:4px"><span style="width:14px;border-top:1.5px dashed #1D9E75"></span>Ends of the chirp region</span>
+<span style="display:flex;align-items:center;gap:4px"><span style="width:14px;border-top:1.5px solid #878787"></span>Illuminated span</span>
+</div>
+<div style="font-size:12px;color:var(--text-secondary);margin:0 0 4px">Beam neighborhood at pixel resolution (1.2 mm window, 150 pixels)</div>
+<div style="position:relative;width:100%;height:70px"><canvas id="cz" role="img" aria-label="Zoom on the hologram pixels under the beam center" style="width:100%;height:100%"></canvas></div>
+<div style="font-size:12px;color:var(--text-secondary);margin:12px 0 4px">Local lens power of the hologram along the panel, and the power the AOD lens needs at each hit point (diopters, same x scale)</div>
+<div style="position:relative;width:100%;height:150px"><canvas id="cl" role="img" aria-label="Hologram lens power versus panel position, matched to the AOD requirement" style="width:100%;height:100%"></canvas></div>
+<div style="font-size:12px;color:var(--text-secondary);margin:12px 0 4px">Focal shift of the tweezer during the move (simulation, T2 imaging P* at s = <span id="s0"></span> mm)</div>
+<div style="position:relative;width:100%;height:190px"><canvas id="cf" role="img" aria-label="Focal shift versus move progress with and without the hologram" style="width:100%;height:100%"></canvas></div>
+<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-secondary);margin:4px 0 0">
+<span style="display:flex;align-items:center;gap:4px"><span style="width:14px;border-top:2px solid #1D9E75"></span>Hologram on</span>
+<span style="display:flex;align-items:center;gap:4px"><span style="width:14px;border-top:2px dotted #878787"></span>Hologram off</span>
+<span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:rgba(29,158,117,0.15)"></span>±2 zR limit</span>
+</div>
+<script>
+const V={"g0":-9.0,"dg":0.1,"ph":[1207.476,1188.742,1170.009,1151.275,1132.542,1113.808,1095.075,1076.341,1057.608,1038.874,1020.141,1001.407,982.674,963.94,945.207,926.473,907.74,889.006,870.273,851.539,832.806,814.072,795.339,776.605,757.872,739.138,720.405,701.671,682.941,664.242,645.6,627.038,608.572,590.218,571.991,553.904,535.97,518.202,500.609,483.204,465.996,448.996,432.211,415.653,399.328,383.247,367.416,351.844,336.537,321.504,306.751,292.285,278.112,264.238,250.67,237.413,224.472,211.854,199.563,187.604,175.981,164.701,153.765,143.18,132.948,123.074,113.561,104.413,95.632,87.223,79.187,71.528,64.248,57.35,50.834,44.706,38.964,33.613,28.652,24.084,19.91,16.131,12.747,9.761,7.171,4.98,3.187,1.793,0.796,0.199,0.0,0.199,0.795,1.789,3.178,4.962,7.14,9.712,12.674,16.027,19.768,23.896,28.409,33.304,38.58,44.234,50.264,56.668,63.442,70.585,78.092,85.961,94.188,102.772,111.706,120.99,130.618,140.587,150.892,161.531,172.498,183.79,195.401,207.327,219.564,232.106,244.949,258.088,271.517,285.231,299.224,313.491,328.026,342.824,357.877,373.181,388.728,404.512,420.526,436.764,453.219,469.883,486.75,503.811,521.059,538.486,556.084,573.844,591.758,609.817,628.012,646.332,664.767,683.308,701.942,720.659,739.443,758.282,777.156,796.044,814.931,833.819,852.706,871.594,890.481,909.369,928.256,947.144,966.031,984.919,1003.806,1022.694,1041.582,1060.469,1079.357,1098.244,1117.132,1136.019,1154.907,1173.794,1191.171],"sl":[-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.2022,-186.7402,-186.0505,-185.1712,-184.1252,-182.9273,-181.5898,-180.1215,-178.5306,-176.8233,-175.0058,-173.0831,-171.0599,-168.9404,-166.7287,-164.4282,-162.0426,-159.5748,-157.0282,-154.4054,-151.7094,-148.9427,-146.1079,-143.2075,-140.2439,-137.2192,-134.136,-130.9962,-127.8022,-124.5558,-121.2592,-117.9144,-114.5234,-111.088,-107.6102,-104.0918,-100.5348,-96.9407,-93.3117,-89.6492,-85.9551,-82.2311,-78.4789,-74.7003,-70.8968,-67.0701,-63.2218,-59.3536,-55.4671,-51.5639,-47.6455,-43.7135,-39.7695,-35.8149,-31.8514,-27.8805,-23.9036,-19.9222,-15.9378,-11.952,-7.9661,-3.9816,-0.0,3.9773,7.9489,11.9134,15.8693,19.8153,23.7499,27.6719,31.5797,35.4721,39.3477,43.2052,47.0431,50.8602,54.6552,58.4266,62.1733,65.8939,69.5871,73.2515,76.886,80.4891,84.0598,87.5965,91.0982,94.5634,97.991,101.3797,104.7282,108.0352,111.2995,114.5198,117.6949,120.8234,123.9041,126.9357,129.917,132.8465,135.7231,138.5454,141.312,144.0216,146.6729,149.2643,151.7947,154.2623,156.6658,159.0036,161.2742,163.4759,165.6071,167.6658,169.6504,171.5588,173.389,175.1387,176.8056,178.3869,179.8802,181.2818,182.5887,183.7963,184.9004,185.8949,186.7732,187.5258,188.1406,188.5974,188.856,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754],"Ph":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.45,0.873,1.191,1.463,1.707,1.932,2.141,2.337,2.523,2.7,2.869,3.031,3.187,3.336,3.48,3.619,3.753,3.883,4.009,4.13,4.247,4.361,4.471,4.578,4.681,4.781,4.878,4.971,5.061,5.149,5.233,5.315,5.393,5.469,5.542,5.612,5.68,5.745,5.807,5.866,5.923,5.978,6.029,6.078,6.125,6.169,6.21,6.249,6.286,6.32,6.352,6.381,6.407,6.432,6.453,6.473,6.49,6.504,6.516,6.526,6.534,6.539,6.541,6.542,6.54,6.535,6.528,6.519,6.508,6.494,6.478,6.459,6.439,6.416,6.39,6.363,6.333,6.3,6.266,6.229,6.19,6.148,6.105,6.058,6.01,5.959,5.906,5.851,5.794,5.734,5.671,5.607,5.54,5.471,5.399,5.325,5.249,5.17,5.089,5.005,4.919,4.83,4.738,4.645,4.548,4.449,4.347,4.242,4.134,4.023,3.909,3.792,3.672,3.548,3.42,3.289,3.153,3.013,2.868,2.718,2.562,2.4,2.231,2.054,1.867,1.668,1.455,1.221,0.958,0.64,0.249,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"fmin":-7.288,"fmax":7.936,"rows":[[0.0,-15.0,-6.2673,0.9797,0,0,1.503,0.003,0.684,0.481],[0.025,-14.995,-6.2654,0.9797,0.0463,0.0464,1.315,-0.094,0.679,0.481],[0.05,-14.965,-6.2532,0.9796,0.1758,0.1774,0.851,-0.443,0.673,0.481],[0.075,-14.887,-6.2217,0.9794,0.375,0.3822,0.244,-1.044,0.661,0.486],[0.1,-14.743,-6.1634,0.979,0.6311,0.6518,-0.472,-1.89,0.642,0.493],[0.125,-14.518,-6.0723,0.9784,0.932,0.978,-1.189,-2.909,0.614,0.506],[0.15,-14.202,-5.9439,0.9775,1.2665,1.353,-1.715,-4.062,0.581,0.524],[0.175,-13.785,-5.7747,0.9764,1.624,1.7691,0.049,-5.314,0.568,0.547],[0.2,-13.262,-5.5623,0.975,1.9945,2.2184,-0.003,-6.667,0.593,0.578],[0.225,-12.632,-5.3055,0.9733,2.369,2.6923,-0.082,-8.018,0.622,0.613],[0.25,-11.895,-5.0039,0.9714,2.739,3.1816,-0.131,-9.409,0.644,0.651],[0.275,-11.051,-4.6583,0.9691,3.097,3.6766,-0.072,-10.775,0.66,0.692],[0.3,-10.108,-4.2698,0.9666,3.4359,4.1665,-0.033,-12.054,0.674,0.736],[0.325,-9.069,-3.8407,0.9638,3.7495,4.64,-0.029,-13.288,0.689,0.778],[0.35,-7.945,-3.3737,0.9608,4.0324,5.0852,-0.067,-14.388,0.703,0.815],[0.375,-6.744,-2.8722,0.9576,4.2798,5.4903,-0.125,-15.364,0.717,0.848],[0.4,-5.477,-2.3401,0.9542,4.4877,5.8434,-0.121,-16.195,0.729,0.876],[0.425,-4.156,-1.7818,0.9507,4.6528,6.1336,-0.131,-16.862,0.739,0.896],[0.45,-2.794,-1.2022,0.9471,4.7725,6.3514,-0.12,-17.337,0.745,0.91],[0.475,-1.404,-0.6064,0.9434,4.8451,6.4892,-0.095,-17.635,0.746,0.919],[0.5,0.0,0.0,0.9397,4.8694,6.5418,-0.098,-17.731,0.742,0.922],[0.525,1.404,0.6112,0.936,4.8451,6.5068,-0.097,-17.635,0.732,0.919],[0.55,2.794,1.2213,0.9323,4.7725,6.385,-0.124,-17.337,0.718,0.91],[0.575,4.156,1.8242,0.9287,4.6528,6.1803,-0.096,-16.862,0.703,0.896],[0.6,5.477,2.4137,0.9251,4.4877,5.8994,-0.086,-16.195,0.689,0.876],[0.625,6.744,2.9839,0.9218,4.2798,5.5513,-0.051,-15.364,0.675,0.848],[0.65,7.945,3.5289,0.9186,4.0324,5.147,-0.044,-14.388,0.663,0.815],[0.675,9.069,4.0431,0.9156,3.7495,4.6988,-0.06,-13.288,0.651,0.778],[0.7,10.108,4.5214,0.9128,3.4359,4.2194,-0.071,-12.054,0.638,0.736],[0.725,11.051,4.9593,0.9103,3.097,3.7216,-0.149,-10.775,0.624,0.692],[0.75,11.895,5.353,0.908,2.739,3.2179,-0.198,-9.409,0.61,0.651],[0.775,12.632,5.6995,0.9061,2.369,2.7198,-0.176,-8.018,0.594,0.613],[0.8,13.262,5.9969,0.9044,1.9945,2.238,-0.099,-6.667,0.571,0.578],[0.825,13.785,6.2445,0.903,1.624,1.7821,-0.551,-5.314,0.551,0.547],[0.85,14.202,6.4429,0.9018,1.2665,1.3608,-0.626,-4.062,0.55,0.524],[0.875,14.518,6.5941,0.901,0.932,0.9822,-1.567,-2.909,0.585,0.506],[0.9,14.743,6.7015,0.9004,0.6311,0.6537,-0.845,-1.89,0.618,0.493],[0.925,14.887,6.7705,0.9,0.375,0.3828,-0.124,-1.044,0.64,0.486],[0.95,14.965,6.8079,0.8998,0.1758,0.1775,0.526,-0.443,0.653,0.481],[0.975,14.995,6.8224,0.8997,0.0463,0.0464,1.029,-0.094,0.661,0.481],[1.0,15.0,6.8246,0.8997,0,0,1.231,0.003,0.666,0.481]],"T":763.1,"s0":11.2,"d":52.5,"zR":1.663,"D":557.3};
+const R=V.rows.map(r=>({tau:r[0],f:r[1],Sh:r[2],a:r[3],iFP:r[4],iFh:r[5],zon:r[6],zoff:r[7],Ion:r[8],Ioff:r[9]}));
+const cs=getComputedStyle(document.documentElement),TX=cs.getPropertyValue('--text-secondary').trim()||'#666',TP=cs.getPropertyValue('--text-primary').trim()||'#1a1a1a';
+const dark=(document.documentElement.dataset.mode||'')==='dark'||(!document.documentElement.dataset.mode&&matchMedia('(prefers-color-scheme: dark)').matches);
+const GRID=dark?'#303030':'#e7e7e7',AX=dark?'#474747':'#c2c2c2';
+const PW=15.36,PH=8.64,pc=(V.fmin+V.fmax)/2,S0=pc-PW/2,S1=pc+PW/2;
+document.getElementById('s0').textContent=V.s0.toFixed(1);
+function phi(S){const u=(S-V.g0)/V.dg,i=Math.max(0,Math.min(V.ph.length-2,Math.floor(u))),t=u-i,h=V.dg;
+ const p0=V.ph[i],p1=V.ph[i+1],m0=V.sl[i]*h,m1=V.sl[i+1]*h,t2=t*t,t3=t2*t;
+ return (2*t3-3*t2+1)*p0+(t3-2*t2+t)*m0+(-2*t3+3*t2)*p1+(t3-t2)*m1}
+function power(S){const u=(S-V.g0)/V.dg,i=Math.max(0,Math.min(V.Ph.length-2,Math.floor(u))),t=u-i;return V.Ph[i]*(1-t)+V.Ph[i+1]*t}
+function setup(id){const c=document.getElementById(id),r=c.getBoundingClientRect(),k=devicePixelRatio||1;c.width=Math.round(r.width*k);c.height=Math.round(r.height*k);const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);return [g,r.width,r.height]}
+const ML=34,MR=10;
+let panelImg=null;
+function drawPanel(st){const [g,W,H]=setup('cp');const top=6,bh=H-58,pw=W-ML-MR,ph_=Math.min(bh,pw*PH/PW),x0=ML,y0=top,X=S=>x0+(S-S0)/PW*pw,Y=y=>y0+ph_/2-y/PH*ph_;
+ const k=devicePixelRatio||1,cols=Math.round(pw*k),rows=Math.round(ph_*k);
+ if(!panelImg||panelImg.width!==cols||panelImg.height!==rows){const off=document.createElement('canvas');off.width=cols;off.height=rows;const og=off.getContext('2d'),im=og.createImageData(cols,1);
+  for(let c=0;c<cols;c++){let re=0,imv=0;for(let s=0;s<8;s++){const S=S0+(c+(s+0.5)/8)/cols*PW,p=phi(S);re+=Math.cos(p);imv+=Math.sin(p)}re/=8;imv/=8;
+   const m=Math.hypot(re,imv),w=((Math.atan2(imv,re)+2*Math.PI)%(2*Math.PI))/(2*Math.PI),v=Math.round(255*(0.5+(w-0.5)*m*0.9));im.data.set([v,v,v,255],c*4)}
+  for(let r=0;r<rows;r++)og.putImageData(im,0,r);panelImg=off}
+ g.drawImage(panelImg,x0,y0,pw,ph_);g.strokeStyle=AX;g.lineWidth=1;g.strokeRect(x0,y0,pw,ph_);
+ g.setLineDash([5,4]);g.strokeStyle='#1D9E75';g.lineWidth=1.5;for(const S of [R[0].Sh,R[R.length-1].Sh]){g.beginPath();g.moveTo(X(S),y0);g.lineTo(X(S),y0+ph_);g.stroke()}g.setLineDash([]);
+ const r=R[st],wx=1/r.a,wy=1;g.strokeStyle='#D85A30';g.lineWidth=2;g.beginPath();g.ellipse(X(r.Sh),Y(0),wx/PW*pw,wy/PH*ph_,0,0,2*Math.PI);g.stroke();
+ g.beginPath();g.arc(X(r.Sh),Y(0),2.5,0,2*Math.PI);g.fillStyle='#D85A30';g.fill();
+ const yb=y0+ph_+8;g.strokeStyle='#878787';g.lineWidth=1.5;g.beginPath();g.moveTo(X(V.fmin),yb);g.lineTo(X(V.fmax),yb);g.stroke();
+ for(const S of [V.fmin,V.fmax]){g.beginPath();g.moveTo(X(S),yb-3);g.lineTo(X(S),yb+3);g.stroke()}
+ g.fillStyle=TX;g.font='11px sans-serif';g.textAlign='center';g.fillText('illuminated '+(V.fmax-V.fmin).toFixed(2)+' mm · chirp region '+(R[R.length-1].Sh-R[0].Sh).toFixed(2)+' mm',X(pc),yb+35);
+ for(const v of [-6,-3,0,3,6]){g.fillText((v>0?'+':'')+v,X(v),yb+17)}
+ g.textAlign='right';g.fillText('mm',x0+pw,yb+17)}
+function drawZoom(st){const [g,W,H]=setup('cz');const r=R[st],n=150,pw=W-ML-MR,cw=pw/n,c0=Math.round(r.Sh/0.008)-n/2;
+ for(let i=0;i<n;i++){const S=(c0+i+0.5)*0.008,p=((phi(S)%(2*Math.PI))+2*Math.PI)%(2*Math.PI),v=Math.round(255*p/(2*Math.PI));g.fillStyle='rgb('+v+','+v+','+v+')';g.fillRect(ML+i*cw,4,Math.ceil(cw),H-24)}
+ g.strokeStyle='#D85A30';g.lineWidth=1.5;g.beginPath();g.moveTo(ML+pw/2,2);g.lineTo(ML+pw/2,H-18);g.stroke();
+ g.fillStyle=TX;g.font='11px sans-serif';g.textAlign='left';g.fillText('local fringe period '+(2*Math.PI/Math.max(1e-9,Math.abs((phi(r.Sh+0.004)-phi(r.Sh-0.004))/0.008))*1000).toFixed(0)+' µm',ML,H-4);
+ g.textAlign='right';g.fillText('0 → 2π gray scale',ML+pw,H-4)}
+function drawPower(st){const [g,W,H]=setup('cl');const pw=W-ML-MR,top=8,bot=H-20,ymax=7,X=S=>ML+(S-S0)/PW*pw,Y=v=>bot-(v/ymax)*(bot-top);
+ g.strokeStyle=GRID;g.lineWidth=1;g.fillStyle=TX;g.font='11px sans-serif';g.textAlign='right';
+ for(const v of [0,2,4,6]){g.beginPath();g.moveTo(ML,Y(v));g.lineTo(ML+pw,Y(v));g.stroke();g.fillText(v,ML-6,Y(v)+4)}
+ g.strokeStyle='#1D9E75';g.lineWidth=2;g.beginPath();for(let i=0;i<=400;i++){const S=S0+i/400*PW,v=power(S);i?g.lineTo(X(S),Y(v)):g.moveTo(X(S),Y(v))}g.stroke();
+ for(const r of R){if(!r.iFh)continue;g.beginPath();g.arc(X(r.Sh),Y(r.iFh),2.5,0,2*Math.PI);g.fillStyle='#D85A30';g.fill()}
+ const r=R[st];g.strokeStyle=AX;g.setLineDash([3,3]);g.beginPath();g.moveTo(X(r.Sh),top);g.lineTo(X(r.Sh),bot);g.stroke();g.setLineDash([]);
+ g.fillStyle=TX;g.textAlign='left';g.fillText('teal: hologram   coral dots: AOD lens needs 1/(F_P − z_hit)',ML+4,H-4)}
+function drawFocus(st){const [g,W,H]=setup('cf');const pw=W-ML-MR,top=8,bot=H-22,ymin=-19,ymax=3,X=t=>ML+t*pw,Y=v=>top+(ymax-v)/(ymax-ymin)*(bot-top);
+ g.fillStyle='rgba(29,158,117,0.15)';g.fillRect(ML,Y(2),pw,Y(-2)-Y(2));
+ g.strokeStyle=GRID;g.lineWidth=1;g.fillStyle=TX;g.font='11px sans-serif';g.textAlign='right';
+ for(const v of [-15,-10,-5,0]){g.beginPath();g.moveTo(ML,Y(v));g.lineTo(ML+pw,Y(v));g.stroke();g.fillText(v,ML-6,Y(v)+4)}
+ g.save();g.translate(10,(top+bot)/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText('z / zR',0,0);g.restore();
+ const line=(k,col,dash)=>{g.strokeStyle=col;g.lineWidth=2;g.setLineDash(dash);g.beginPath();R.forEach((r,i)=>{i?g.lineTo(X(r.tau),Y(r[k])):g.moveTo(X(r.tau),Y(r[k]))});g.stroke();g.setLineDash([])};
+ line('zoff','#878787',[2,3]);line('zon','#1D9E75',[]);
+ const r=R[st];g.strokeStyle=AX;g.beginPath();g.moveTo(X(r.tau),top);g.lineTo(X(r.tau),bot);g.stroke();
+ for(const [k,c] of [['zon','#1D9E75'],['zoff','#878787']]){g.beginPath();g.arc(X(r.tau),Y(r[k]),4,0,2*Math.PI);g.fillStyle=c;g.fill()}
+ g.fillStyle=TX;g.textAlign='left';g.fillText('t = 0',ML,H-6);g.textAlign='right';g.fillText('t = '+V.T.toFixed(0)+' µs',ML+pw,H-6)}
+const fmt=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2);
+function update(){const st=+document.getElementById('tau').value,r=R[st];
+ document.getElementById('tout').textContent=(r.tau*V.T).toFixed(0)+' µs · RF '+(r.f>=0?'+':'−')+Math.abs(r.f).toFixed(1)+' MHz';
+ document.getElementById('m1').textContent=r.iFP?('F = '+(1000/r.iFP).toFixed(0)+' mm'):'none (no chirp)';
+ document.getElementById('m2').textContent=r.iFh?('F = '+(1000/r.iFh).toFixed(0)+' mm'):'none';
+ document.getElementById('m3').textContent=fmt(r.zon)+' zR · I '+r.Ion.toFixed(2);
+ document.getElementById('m4').textContent=fmt(r.zoff)+' zR';
+ drawPanel(st);drawZoom(st);drawPower(st);drawFocus(st)}
+document.getElementById('tau').addEventListener('input',update);addEventListener('resize',()=>{panelImg=null;update()});update();
+</script>
+</body></html>

@@ -1,0 +1,2 @@
+SK=/root/.claude/skills/synced/02178daa-007f-4f84-bbf2-6333e68fccd0_cc5fec33-a40b-490e-ab1d-c6a1009c805c/pptx
+node deck.js && zip -dq SLM_AOD_setup_layout.pptx '*/' 2>/dev/null; python3 $SK/scripts/office/validate.py SLM_AOD_setup_layout.pptx | tail -1 && python3 $SK/scripts/office/soffice.py --headless --convert-to pdf SLM_AOD_setup_layout.pptx >/dev/null 2>&1; rm -f slide-*.jpg; pdftoppm -jpeg -r 110 SLM_AOD_setup_layout.pdf slide

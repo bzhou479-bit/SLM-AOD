@@ -1,0 +1,121 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>AOD beam sweep on SLM (912 nm setup)</title><style>html,body{margin:0;background:#fff}canvas{display:block;width:100%;height:auto}</style></head><body><canvas id="c" width="1920" height="1080"></canvas><script>
+const V={"g0":-9.0,"dg":0.1,"ph":[1207.476,1188.742,1170.009,1151.275,1132.542,1113.808,1095.075,1076.341,1057.608,1038.874,1020.141,1001.407,982.674,963.94,945.207,926.473,907.74,889.006,870.273,851.539,832.806,814.072,795.339,776.605,757.872,739.138,720.405,701.671,682.941,664.242,645.6,627.038,608.572,590.218,571.991,553.904,535.97,518.202,500.609,483.204,465.996,448.996,432.211,415.653,399.328,383.247,367.416,351.844,336.537,321.504,306.751,292.285,278.112,264.238,250.67,237.413,224.472,211.854,199.563,187.604,175.981,164.701,153.765,143.18,132.948,123.074,113.561,104.413,95.632,87.223,79.187,71.528,64.248,57.35,50.834,44.706,38.964,33.613,28.652,24.084,19.91,16.131,12.747,9.761,7.171,4.98,3.187,1.793,0.796,0.199,0.0,0.199,0.795,1.789,3.178,4.962,7.14,9.712,12.674,16.027,19.768,23.896,28.409,33.304,38.58,44.234,50.264,56.668,63.442,70.585,78.092,85.961,94.188,102.772,111.706,120.99,130.618,140.587,150.892,161.531,172.498,183.79,195.401,207.327,219.564,232.106,244.949,258.088,271.517,285.231,299.224,313.491,328.026,342.824,357.877,373.181,388.728,404.512,420.526,436.764,453.219,469.883,486.75,503.811,521.059,538.486,556.084,573.844,591.758,609.817,628.012,646.332,664.767,683.308,701.942,720.659,739.443,758.282,777.156,796.044,814.931,833.819,852.706,871.594,890.481,909.369,928.256,947.144,966.031,984.919,1003.806,1022.694,1041.582,1060.469,1079.357,1098.244,1117.132,1136.019,1154.907,1173.794,1191.171],"sl":[-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.335,-187.2022,-186.7402,-186.0505,-185.1712,-184.1252,-182.9273,-181.5898,-180.1215,-178.5306,-176.8233,-175.0058,-173.0831,-171.0599,-168.9404,-166.7287,-164.4282,-162.0426,-159.5748,-157.0282,-154.4054,-151.7094,-148.9427,-146.1079,-143.2075,-140.2439,-137.2192,-134.136,-130.9962,-127.8022,-124.5558,-121.2592,-117.9144,-114.5234,-111.088,-107.6102,-104.0918,-100.5348,-96.9407,-93.3117,-89.6492,-85.9551,-82.2311,-78.4789,-74.7003,-70.8968,-67.0701,-63.2218,-59.3536,-55.4671,-51.5639,-47.6455,-43.7135,-39.7695,-35.8149,-31.8514,-27.8805,-23.9036,-19.9222,-15.9378,-11.952,-7.9661,-3.9816,-0.0,3.9773,7.9489,11.9134,15.8693,19.8153,23.7499,27.6719,31.5797,35.4721,39.3477,43.2052,47.0431,50.8602,54.6552,58.4266,62.1733,65.8939,69.5871,73.2515,76.886,80.4891,84.0598,87.5965,91.0982,94.5634,97.991,101.3797,104.7282,108.0352,111.2995,114.5198,117.6949,120.8234,123.9041,126.9357,129.917,132.8465,135.7231,138.5454,141.312,144.0216,146.6729,149.2643,151.7947,154.2623,156.6658,159.0036,161.2742,163.4759,165.6071,167.6658,169.6504,171.5588,173.389,175.1387,176.8056,178.3869,179.8802,181.2818,182.5887,183.7963,184.9004,185.8949,186.7732,187.5258,188.1406,188.5974,188.856,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754,188.8754],"Ph":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.45,0.873,1.191,1.463,1.707,1.932,2.141,2.337,2.523,2.7,2.869,3.031,3.187,3.336,3.48,3.619,3.753,3.883,4.009,4.13,4.247,4.361,4.471,4.578,4.681,4.781,4.878,4.971,5.061,5.149,5.233,5.315,5.393,5.469,5.542,5.612,5.68,5.745,5.807,5.866,5.923,5.978,6.029,6.078,6.125,6.169,6.21,6.249,6.286,6.32,6.352,6.381,6.407,6.432,6.453,6.473,6.49,6.504,6.516,6.526,6.534,6.539,6.541,6.542,6.54,6.535,6.528,6.519,6.508,6.494,6.478,6.459,6.439,6.416,6.39,6.363,6.333,6.3,6.266,6.229,6.19,6.148,6.105,6.058,6.01,5.959,5.906,5.851,5.794,5.734,5.671,5.607,5.54,5.471,5.399,5.325,5.249,5.17,5.089,5.005,4.919,4.83,4.738,4.645,4.548,4.449,4.347,4.242,4.134,4.023,3.909,3.792,3.672,3.548,3.42,3.289,3.153,3.013,2.868,2.718,2.562,2.4,2.231,2.054,1.867,1.668,1.455,1.221,0.958,0.64,0.249,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"fmin":-7.288,"fmax":7.936,"rows":[[0.0,-15.0,-6.2673,0.9797,0,0,1.503,0.003,0.684,0.481],[0.025,-14.995,-6.2654,0.9797,0.0463,0.0464,1.315,-0.094,0.679,0.481],[0.05,-14.965,-6.2532,0.9796,0.1758,0.1774,0.851,-0.443,0.673,0.481],[0.075,-14.887,-6.2217,0.9794,0.375,0.3822,0.244,-1.044,0.661,0.486],[0.1,-14.743,-6.1634,0.979,0.6311,0.6518,-0.472,-1.89,0.642,0.493],[0.125,-14.518,-6.0723,0.9784,0.932,0.978,-1.189,-2.909,0.614,0.506],[0.15,-14.202,-5.9439,0.9775,1.2665,1.353,-1.715,-4.062,0.581,0.524],[0.175,-13.785,-5.7747,0.9764,1.624,1.7691,0.049,-5.314,0.568,0.547],[0.2,-13.262,-5.5623,0.975,1.9945,2.2184,-0.003,-6.667,0.593,0.578],[0.225,-12.632,-5.3055,0.9733,2.369,2.6923,-0.082,-8.018,0.622,0.613],[0.25,-11.895,-5.0039,0.9714,2.739,3.1816,-0.131,-9.409,0.644,0.651],[0.275,-11.051,-4.6583,0.9691,3.097,3.6766,-0.072,-10.775,0.66,0.692],[0.3,-10.108,-4.2698,0.9666,3.4359,4.1665,-0.033,-12.054,0.674,0.736],[0.325,-9.069,-3.8407,0.9638,3.7495,4.64,-0.029,-13.288,0.689,0.778],[0.35,-7.945,-3.3737,0.9608,4.0324,5.0852,-0.067,-14.388,0.703,0.815],[0.375,-6.744,-2.8722,0.9576,4.2798,5.4903,-0.125,-15.364,0.717,0.848],[0.4,-5.477,-2.3401,0.9542,4.4877,5.8434,-0.121,-16.195,0.729,0.876],[0.425,-4.156,-1.7818,0.9507,4.6528,6.1336,-0.131,-16.862,0.739,0.896],[0.45,-2.794,-1.2022,0.9471,4.7725,6.3514,-0.12,-17.337,0.745,0.91],[0.475,-1.404,-0.6064,0.9434,4.8451,6.4892,-0.095,-17.635,0.746,0.919],[0.5,0.0,0.0,0.9397,4.8694,6.5418,-0.098,-17.731,0.742,0.922],[0.525,1.404,0.6112,0.936,4.8451,6.5068,-0.097,-17.635,0.732,0.919],[0.55,2.794,1.2213,0.9323,4.7725,6.385,-0.124,-17.337,0.718,0.91],[0.575,4.156,1.8242,0.9287,4.6528,6.1803,-0.096,-16.862,0.703,0.896],[0.6,5.477,2.4137,0.9251,4.4877,5.8994,-0.086,-16.195,0.689,0.876],[0.625,6.744,2.9839,0.9218,4.2798,5.5513,-0.051,-15.364,0.675,0.848],[0.65,7.945,3.5289,0.9186,4.0324,5.147,-0.044,-14.388,0.663,0.815],[0.675,9.069,4.0431,0.9156,3.7495,4.6988,-0.06,-13.288,0.651,0.778],[0.7,10.108,4.5214,0.9128,3.4359,4.2194,-0.071,-12.054,0.638,0.736],[0.725,11.051,4.9593,0.9103,3.097,3.7216,-0.149,-10.775,0.624,0.692],[0.75,11.895,5.353,0.908,2.739,3.2179,-0.198,-9.409,0.61,0.651],[0.775,12.632,5.6995,0.9061,2.369,2.7198,-0.176,-8.018,0.594,0.613],[0.8,13.262,5.9969,0.9044,1.9945,2.238,-0.099,-6.667,0.571,0.578],[0.825,13.785,6.2445,0.903,1.624,1.7821,-0.551,-5.314,0.551,0.547],[0.85,14.202,6.4429,0.9018,1.2665,1.3608,-0.626,-4.062,0.55,0.524],[0.875,14.518,6.5941,0.901,0.932,0.9822,-1.567,-2.909,0.585,0.506],[0.9,14.743,6.7015,0.9004,0.6311,0.6537,-0.845,-1.89,0.618,0.493],[0.925,14.887,6.7705,0.9,0.375,0.3828,-0.124,-1.044,0.64,0.486],[0.95,14.965,6.8079,0.8998,0.1758,0.1775,0.526,-0.443,0.653,0.481],[0.975,14.995,6.8224,0.8997,0.0463,0.0464,1.029,-0.094,0.661,0.481],[1.0,15.0,6.8246,0.8997,0,0,1.231,0.003,0.666,0.481]],"T":763.1,"s0":11.2,"d":52.5,"zR":1.663,"D":557.3};
+const R=V.rows.map(r=>({tau:r[0],f:r[1],Sh:r[2],a:r[3],iFP:r[4],iFh:r[5],zon:r[6],zoff:r[7],Ion:r[8],Ioff:r[9]}));
+const TAU=R.map(r=>r.tau);
+const be=20*Math.PI/180,dd=52.5,s0=V.s0,lam=0.912e-3,L3D=47.5+V.s0,PWm=15.36,PHm=8.64,pc=(V.fmin+V.fmax)/2;
+const Sm=t=>10*t**3-15*t**4+6*t**5;
+function interp(xs,ys,x){if(x<=xs[0])return ys[0];const n=xs.length;if(x>=xs[n-1])return ys[n-1];let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(xs[m]<=x)lo=m;else hi=m}const f=(x-xs[lo])/(xs[hi]-xs[lo]);return ys[lo]*(1-f)+ys[hi]*f}
+const col=k=>R.map(r=>r[k]);const Z1=col('zon'),Z0=col('zoff'),IFP=col('iFP'),IFH=col('iFh'),I1=col('Ion');
+function phi(S){const u=(S-V.g0)/V.dg,i=Math.max(0,Math.min(V.ph.length-2,Math.floor(u))),t=u-i,h=V.dg;const p0=V.ph[i],p1=V.ph[i+1],m0=V.sl[i]*h,m1=V.sl[i+1]*h,t2=t*t,t3=t2*t;return (2*t3-3*t2+1)*p0+(t3-2*t2+t)*m0+(-2*t3+3*t2)*p1+(t3-t2)*m1}
+function slope(S){const u=(S-V.g0)/V.dg,i=Math.max(0,Math.min(V.sl.length-2,Math.floor(u))),t=u-i;return V.sl[i]*(1-t)+V.sl[i+1]*t}
+const fdev=tau=>30*(Sm(Math.max(0,Math.min(1,tau)))-0.5);
+const thetaOf=tau=>0.912e-6*fdev(tau)*1e6*6/705;
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const INK='#14161a',MUTE='#6b7078',RULE='#d9dbdf',LAS='#ff4f00',LENS='#2f6f8f',BG='#ffffff',PANEL='#f4f5f7',OK='#0f8a5f';
+const F=(w,sz)=>`${w} ${sz}px Inter, "Helvetica Neue", Arial, sans-serif`;
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+function text(str,x,y,{sz=26,w=400,c=INK,a='left',al=1}={}){g.globalAlpha=al;g.font=F(w,sz);g.fillStyle=c;g.textAlign=a;g.textBaseline='alphabetic';g.fillText(str,x,y);g.globalAlpha=1}
+const T_IN=1.0,T_LBL=1.4,T_MOVE0=3.0,T_MOVE=8.0,T_END=T_MOVE0+T_MOVE,T_SUM=T_END+0.8,T_TOTAL=16;
+const tauOf=t=>t<T_MOVE0?0:t>T_END?1:(t-T_MOVE0)/T_MOVE;
+const K=6,Y0=560,XP=1060,XS=XP+dd*K;
+const M=(x,y)=>[XS+x*K,Y0-y*K];
+const nrm=[-Math.cos(be),Math.sin(be)],tg=[Math.sin(be),Math.cos(be)],axR=[-Math.cos(2*be),Math.sin(2*be)];
+function geom(tau){const th=thetaOf(tau),s=dd/(Math.cos(th)-Math.sin(th)*Math.tan(be)),yh=s*Math.sin(th),xh=-dd+s*Math.cos(th),Sh=yh/Math.cos(be);
+ const u=[Math.cos(th),Math.sin(th)],dn=u[0]*nrm[0]+u[1]*nrm[1];let ur=[u[0]-2*dn*nrm[0],u[1]-2*dn*nrm[1]];
+ const del=lam*slope(Sh)/(2*Math.PI),ut=ur[0]*tg[0]+ur[1]*tg[1]+del,un=Math.sqrt(1-ut*ut);const uh=[ut*tg[0]+un*nrm[0],ut*tg[1]+un*nrm[1]];
+ return {th,xh,yh,Sh,u,ur,uh,del}}
+function band(p0,p1,dir,hw,fill){const q=[-dir[1],dir[0]];g.fillStyle=fill;g.beginPath();const A=M(p0[0]+q[0]*hw,p0[1]+q[1]*hw),B=M(p1[0]+q[0]*hw,p1[1]+q[1]*hw),C=M(p1[0]-q[0]*hw,p1[1]-q[1]*hw),D=M(p0[0]-q[0]*hw,p0[1]-q[1]*hw);g.moveTo(...A);g.lineTo(...B);g.lineTo(...C);g.lineTo(...D);g.closePath();g.fill()}
+function lens(cx,cy,ang,half,bw){g.save();g.translate(cx,cy);g.rotate(ang);g.fillStyle='rgba(47,111,143,0.16)';g.strokeStyle=LENS;g.lineWidth=2;g.beginPath();g.moveTo(0,-half);g.quadraticCurveTo(bw,0,0,half);g.quadraticCurveTo(-bw,0,0,-half);g.fill();g.stroke();g.restore()}
+let RT=0;
+function bench(tau,al,showHolo){g.save();g.globalAlpha=al;const G=geom(tau);
+ g.strokeStyle=RULE;g.setLineDash([8,8]);g.lineWidth=2;g.beginPath();g.moveTo(60,Y0);g.lineTo(XS+30,Y0);g.stroke();g.setLineDash([]);
+ const ax=150,aw=64,ah=240;g.fillStyle=PANEL;g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.roundRect(ax-aw/2,Y0-ah/2,aw,ah,6);g.fill();g.stroke();
+ g.save();g.beginPath();g.roundRect(ax-aw/2+3,Y0-ah/2+3,aw-6,ah-6,4);g.clip();let phs=-RT*2.2;
+ for(let yy=0;yy<ah;yy++){const h=yy/ah,tl=tau-h*0.03;const fl=1+fdev(tl)/70;phs+=fl*2*Math.PI/16;const v=0.5+0.5*Math.cos(phs);g.fillStyle=`rgba(47,111,143,${(0.08+0.5*v).toFixed(3)})`;g.fillRect(ax-aw/2,Y0+ah/2-yy-1,aw,1.2)}
+ g.restore();g.fillStyle=INK;g.fillRect(ax-aw/2-4,Y0+ah/2,aw+8,14);
+ const l1=430,foc=780,l2=850,f1=l1-ax,f2=XP-l2,sP=Math.tan(G.th)*1,thA=sP*f2/f1,hA=f1*thA,hwA=42,hw=1*K;
+ g.fillStyle='rgba(255,79,0,0.22)';
+ g.beginPath();g.moveTo(60,Y0-hwA);g.lineTo(ax-aw/2,Y0-hwA);g.lineTo(ax-aw/2,Y0+hwA);g.lineTo(60,Y0+hwA);g.fill();
+ g.beginPath();g.moveTo(ax+aw/2,Y0-hwA);g.lineTo(l1,Y0+hA-hwA);g.lineTo(l1,Y0+hA+hwA);g.lineTo(ax+aw/2,Y0+hwA);g.closePath();g.fill();
+ g.beginPath();g.moveTo(l1,Y0+hA-hwA);g.lineTo(foc,Y0+hA);g.lineTo(l1,Y0+hA+hwA);g.closePath();g.fill();
+ g.beginPath();g.moveTo(foc,Y0+hA);g.lineTo(l2,Y0+hA-hw);g.lineTo(l2,Y0+hA+hw);g.closePath();g.fill();
+ g.beginPath();g.moveTo(l2,Y0+hA-hw);g.lineTo(XP,Y0-hw);g.lineTo(XP,Y0+hw);g.lineTo(l2,Y0+hA+hw);g.closePath();g.fill();
+ lens(l1,Y0,0,130,14);lens(l2,Y0,0,70,22);
+ // drift region to scale
+ const P=[-dd,0],H=[G.xh,G.yh];band(P,H,G.u,1,'rgba(255,79,0,0.30)');
+ g.strokeStyle=LAS;g.lineWidth=2.5;g.beginPath();g.moveTo(...M(...P));g.lineTo(...M(...H));g.stroke();
+ const uo=showHolo?G.uh:G.ur;const L3c=[axR[0]*L3D,axR[1]*L3D];
+ const tL=((L3c[0]-H[0])*axR[0]+(L3c[1]-H[1])*axR[1])/(uo[0]*axR[0]+uo[1]*axR[1]);const HL=[H[0]+uo[0]*tL,H[1]+uo[1]*tL];
+ band(H,HL,uo,1,'rgba(255,79,0,0.34)');g.strokeStyle=LAS;g.lineWidth=2.5;g.beginPath();g.moveTo(...M(...H));g.lineTo(...M(...HL));const HE=[HL[0]+axR[0]*20,HL[1]+axR[1]*20];g.lineTo(...M(...HE));g.stroke();
+ // back extension toward the P* image
+ const Q=[-(dd-s0)*axR[0],-(dd-s0)*axR[1]];g.strokeStyle='rgba(255,79,0,0.55)';g.setLineDash([5,5]);g.lineWidth=1.5;const BE=[H[0]-uo[0]*(dd-s0)*0.55,H[1]-uo[1]*(dd-s0)*0.55];g.beginPath();g.moveTo(...M(...H));g.lineTo(...M(...BE));g.stroke();g.setLineDash([]);
+ g.strokeStyle=MUTE;g.lineWidth=1;g.setLineDash([3,5]);g.beginPath();g.moveTo(...M(0,0));g.lineTo(...M(axR[0]*L3D*1.12,axR[1]*L3D*1.12));g.stroke();g.setLineDash([]);
+ lens(...M(...L3c),Math.atan2(-axR[1],axR[0]),25.4*K,10);
+ // SLM panel edge-on (to scale), 15.36 mm long, center at pc
+ const a0=[(pc-PWm/2)*Math.cos(be)*Math.tan(be),(pc-PWm/2)*Math.cos(be)],a1=[(pc+PWm/2)*Math.cos(be)*Math.tan(be),(pc+PWm/2)*Math.cos(be)];
+ const sAt=S=>[S*Math.sin(be),S*Math.cos(be)];
+ g.save();const c0=M(...sAt(pc-PWm/2)),c1=M(...sAt(pc+PWm/2));g.strokeStyle='#2a2d33';g.lineWidth=9;g.beginPath();g.moveTo(c0[0]+6,c0[1]);g.lineTo(c1[0]+6,c1[1]);g.stroke();g.strokeStyle='#9aa0a8';g.lineWidth=3;g.beginPath();g.moveTo(...c0);g.lineTo(...c1);g.stroke();g.restore();
+ const e0=M(...sAt(R[0].Sh)),e1=M(...sAt(R[R.length-1].Sh));g.strokeStyle='rgba(15,138,95,0.9)';g.lineWidth=4;g.beginPath();g.moveTo(e0[0]-4,e0[1]);g.lineTo(e1[0]-4,e1[1]);g.stroke();
+ g.fillStyle=INK;g.beginPath();g.arc(...M(...P),5,0,7);g.fill();
+ g.fillStyle=LAS;g.beginPath();g.arc(...M(-(dd-s0),0),5,0,7);g.fill();
+ g.restore();return {G,L3c,HL,Q}}
+function labels(al,info){const G=info.G;
+ text('AOD',150,Y0-160,{sz:26,w:500,a:'center',al});text('G&H AODF 4085, 12 mm beam',150,Y0-134,{sz:18,c:MUTE,a:'center',al});
+ text('T1 · 300 / 50 mm (×1/6)',640,Y0-150,{sz:24,w:500,a:'center',al});text('not to scale',640,Y0-122,{sz:18,c:MUTE,a:'center',al});
+ text('P',XP-6,Y0+34,{sz:24,w:500,a:'center',al});text('2 mm beam',XP-22,Y0+58,{sz:18,c:MUTE,a:'right',al});
+ const ps=M(-(dd-s0),0);text('P*',ps[0],Y0+34,{sz:24,w:500,c:LAS,a:'center',al});text(`s = ${s0.toFixed(1)} mm`,ps[0]+4,Y0+58,{sz:18,c:MUTE,a:'left',al});
+ text(`d = ${dd.toFixed(1)} mm · drift region to scale`,(XP+XS)/2,Y0+96,{sz:18,c:MUTE,a:'center',al});
+ text('SLM, 20° in the scan plane',XS+50,Y0-150,{sz:22,w:500,al});text('15.36 mm panel, edge-on',XS+50,Y0-124,{sz:18,c:MUTE,al});text('green: chirp region 13.1 mm',XS+50,Y0-100,{sz:18,c:OK,al});
+ const l3=M(...info.L3c);text('T2 lens 1 (f = 100 mm)',l3[0]+70,l3[1]-70,{sz:22,w:500,al});text(`${L3D.toFixed(1)} mm from SLM, images P*`,l3[0]+70,l3[1]-44,{sz:18,c:MUTE,al});
+ text('↖ to L4 (600 mm) and the objective',985,205,{sz:18,c:MUTE,al});
+ text(`hologram deflection ${(G.del*1e3>=0?'+':'−')+Math.abs(G.del*1e3).toFixed(1)} mrad`,XS+50,Y0-70,{sz:18,c:LAS,w:500,al});}
+const SF={x:80,y:730,w:540,h:304};
+let faceImg=null;
+function slmFace(tau,al){g.save();g.globalAlpha=al;const {x,y,w,h}=SF;
+ if(!faceImg){faceImg=g.createImageData(w,h);const row=new Uint8ClampedArray(w*4);
+  for(let c=0;c<w;c++){let re=0,im=0;for(let s=0;s<8;s++){const S=pc-PWm/2+(c+(s+0.5)/8)/w*PWm,p=phi(S);re+=Math.cos(p);im+=Math.sin(p)}re/=8;im/=8;const m=Math.hypot(re,im),u=((Math.atan2(im,re)+2*Math.PI)%(2*Math.PI))/(2*Math.PI),v=Math.round(128+(u-0.5)*m*220);row[4*c]=v;row[4*c+1]=v;row[4*c+2]=v;row[4*c+3]=255}
+  for(let r=0;r<h;r++)faceImg.data.set(row,r*w*4)}
+ g.putImageData(faceImg,x,y);
+ const X=S=>x+(S-pc+PWm/2)/PWm*w,Y=yy=>y+h/2-yy/PHm*h;
+ g.strokeStyle='rgba(15,138,95,0.95)';g.setLineDash([7,5]);g.lineWidth=2;for(const S of [R[0].Sh,R[R.length-1].Sh]){g.beginPath();g.moveTo(X(S),y);g.lineTo(X(S),y+h);g.stroke()}g.setLineDash([]);
+ const Sh=interp(TAU,col('Sh'),tau),a=interp(TAU,col('a'),tau),rx=1/a/PWm*w,ry=1/PHm*h;
+ const rg=g.createRadialGradient(X(Sh),Y(0),0,X(Sh),Y(0),rx*1.3);rg.addColorStop(0,'rgba(255,79,0,0.75)');rg.addColorStop(0.6,'rgba(255,79,0,0.35)');rg.addColorStop(1,'rgba(255,79,0,0)');g.fillStyle=rg;g.beginPath();g.ellipse(X(Sh),Y(0),rx*1.3,ry*1.3,0,0,7);g.fill();
+ g.strokeStyle=LAS;g.lineWidth=2;g.beginPath();g.ellipse(X(Sh),Y(0),rx,ry,0,0,7);g.stroke();
+ g.strokeStyle=INK;g.lineWidth=2;g.strokeRect(x-1,y-1,w+2,h+2);g.restore();
+ text('SLM face to scale, 15.36 × 8.64 mm',x,y-14,{sz:22,w:500,al});
+ g.globalAlpha=al;g.strokeStyle=MUTE;g.lineWidth=1.5;g.beginPath();g.moveTo(X(V.fmin),y+h+12);g.lineTo(X(V.fmax),y+h+12);g.stroke();g.globalAlpha=1;
+ text(`wrapped correction phase (carrier not shown) · illuminated ${(V.fmax-V.fmin).toFixed(2)} mm · chirp region ${(R[R.length-1].Sh-R[0].Sh).toFixed(2)} mm`,x,y+h+30,{sz:16,c:MUTE,al});}
+function zoom(tau,al){const x=690,y=730,w=460,h=110,n=150,Sh=interp(TAU,col('Sh'),tau),c0=Math.round(Sh/0.008)-n/2,cw=w/n;
+ g.save();g.globalAlpha=al;for(let i=0;i<n;i++){const S=(c0+i+0.5)*0.008,p=((phi(S)%(2*Math.PI))+2*Math.PI)%(2*Math.PI),v=Math.round(255*p/(2*Math.PI));g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(x+i*cw,y,Math.ceil(cw),h)}
+ g.strokeStyle=LAS;g.lineWidth=2;g.beginPath();g.moveTo(x+w/2,y-4);g.lineTo(x+w/2,y+h+4);g.stroke();g.strokeStyle=INK;g.strokeRect(x-1,y-1,w+2,h+2);g.restore();
+ text('under the beam center: 150 pixels (1.2 mm)',x,y-16,{sz:20,w:500,al});
+ const sv=Math.abs(slope(Sh)),per=2*Math.PI/Math.max(1e-6,sv);text(sv<1?'local fringe period: > 6 mm (flat at the center)':`local fringe period ${(per*1000).toFixed(0)} µm = ${(per/0.008).toFixed(1)} pixels`,x,y+h+26,{sz:18,c:MUTE,al});
+ const iFP=interp(TAU,IFP,tau),iFh=interp(TAU,IFH,tau);
+ text(iFP>0.02?`AOD lens at P: F = ${(1000/iFP).toFixed(0)} mm`:'AOD lens at P: none (no chirp)',x,y+h+66,{sz:20,al});
+ text(iFh>0.02?`hologram lens under the beam: F = ${(1000/iFh).toFixed(0)} mm`:'hologram lens under the beam: none',x,y+h+94,{sz:20,al});
+ text('(cancels the AOD lens after the drift: F_P − z_hit)',x,y+h+120,{sz:16,c:MUTE,al});}
+const PB={x:1320,y:760,w:520,h:260};
+function plot(tau,al){const {x,y,w,h}=PB,ymin=-19,ymax=3;const Xp=t=>x+t*w,Yp=v=>y+(ymax-v)/(ymax-ymin)*h;
+ g.save();g.globalAlpha=al;g.fillStyle='rgba(15,138,95,0.12)';g.fillRect(x,Yp(2),w,Yp(-2)-Yp(2));
+ g.strokeStyle=RULE;g.lineWidth=1;g.font=F(400,18);g.fillStyle=MUTE;g.textAlign='right';for(const v of [0,-5,-10,-15]){g.beginPath();g.moveTo(x,Yp(v));g.lineTo(x+w,Yp(v));g.stroke();g.fillText(v,x-10,Yp(v)+6)}
+ g.textAlign='center';for(const f of [0,0.5,1])g.fillText(`${Math.round(f*V.T)} µs`,Xp(f),y+h+28);
+ const draw=(arr,c,dash,lw)=>{g.strokeStyle=c;g.lineWidth=lw;g.setLineDash(dash);g.beginPath();let first=true;for(let i=0;i<TAU.length;i++){if(TAU[i]>tau+1e-9)break;const p=[Xp(TAU[i]),Yp(arr[i])];first?g.moveTo(...p):g.lineTo(...p);first=false}if(tau>0&&tau<1)g.lineTo(Xp(tau),Yp(interp(TAU,arr,tau)));g.stroke();g.setLineDash([])};
+ draw(Z0,'#9aa0a8',[10,8],3);draw(Z1,LAS,[],4);g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(Xp(tau),y);g.lineTo(Xp(tau),y+h);g.stroke();g.restore();
+ text('Trap focus shift (simulated), z / z_R',x-40,y-44,{sz:22,w:500,al});text('— with the hologram',x-40,y-16,{sz:18,w:500,c:LAS,al});text('- - plain AOD',x+180,y-16,{sz:18,c:MUTE,al});text('±2 z_R',x+w-6,Yp(2)-6,{sz:16,c:OK,a:'right',al});
+}
+function clock(tau,al){text(`t = ${(tau*V.T).toFixed(0).padStart(3,' ')} µs`,1840,80,{sz:40,w:500,a:'right',al});text(`RF ${fdev(tau)>=0?'+':'−'}${Math.abs(fdev(tau)).toFixed(1)} MHz from 70 MHz`,1840,114,{sz:20,c:MUTE,a:'right',al});
+ g.save();g.globalAlpha=al;g.fillStyle=RULE;g.fillRect(1440,130,400,6);g.fillStyle=LAS;g.fillRect(1440,130,400*tau,6);g.restore();}
+function summary(al){if(al<=0)return;g.save();g.globalAlpha=al;g.fillStyle=PANEL;g.beginPath();g.roundRect(60,150,900,118,14);g.fill();g.restore();
+ text('One static hologram corrects the whole move:',84,192,{sz:26,w:500,al});
+ text(`worst focus 17.7 z_R → 1.7 z_R, full band (≈690 µm) in ${V.T.toFixed(0)} µs`,84,228,{sz:22,al});
+ text('peak intensity ≥ 0.55 of static · 20 mm objective aperture included',84,254,{sz:18,c:MUTE,al});}
+window.render=function(t){RT=t;g.fillStyle=BG;g.fillRect(0,0,1920,1080);const aIn=ease(t/T_IN),aL=ease((t-T_LBL)/0.8),tau=tauOf(t);
+ text('A static SLM hologram cancels the AOD chirp lens',80,80,{sz:44,w:600,al:aIn});
+ text(`Setup at 912 nm: G&H AODF 4085, full 30 MHz band, min-jerk move in ${V.T.toFixed(0)} µs · 2 mm beam on a PLUTO-2.1 SLM tilted 20° · T2 ×6`,80,122,{sz:22,c:MUTE,al:aIn});
+ const info=bench(tau,aIn,true);labels(aL,info);slmFace(tau,aIn);zoom(tau,aIn);plot(tau,aIn);clock(tau,ease((t-T_MOVE0+0.6)/0.6));
+ const cap=tau<=0?'Move start: the beam sits at one end of the chirp region; no chirp yet, so no lens.':tau>=1?'Each SLM position is used at exactly one moment of the move.':(Math.abs(tau-0.5)<0.12?'Mid-move: the AOD lens is strongest (F ≈ 205 mm at P), and so is the hologram curvature under the beam.':'As the beam walks across the SLM it meets the curvature its chirp needs at that instant.');
+ if(t<T_SUM)text(cap,80,172,{sz:22,al:aL});summary(ease((t-T_SUM)/0.8));};
+window.T_TOTAL=T_TOTAL;
+
+render(0);
+</script></body></html>

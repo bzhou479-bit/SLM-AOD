@@ -1,0 +1,45 @@
+END 0 side -1 Sc mm -6.2672669008517925 curv scale 39552998.76777172
+base idle z=0.100 I=0.580 | move max|z|=1.716 minI=0.536
+`xtol` termination condition is satisfied.
+Function evaluations 15, initial cost 1.4584e+01, final cost 1.4584e+01, first-order optimality 2.85e+04.
+opt idle z=0.100 I=0.580 | move max|z|=1.716 minI=0.536
+  tau=0.01 z=+0.08 I=0.58
+  tau=0.02 z=-0.03 I=0.58
+  tau=0.03 z=-0.14 I=0.58
+  tau=0.04 z=-0.28 I=0.58
+  tau=0.05 z=-0.41 I=0.57
+  tau=0.06 z=-0.64 I=0.57
+  tau=0.07 z=-0.81 I=0.57
+  tau=0.08 z=-1.01 I=0.57
+  tau=0.09 z=-1.17 I=0.56
+  tau=0.10 z=-1.38 I=0.56
+  tau=0.11 z=-1.51 I=0.56
+  tau=0.12 z=-1.64 I=0.55
+  tau=0.13 z=-1.72 I=0.54
+  tau=0.14 z=-0.18 I=0.54
+  tau=0.15 z=-0.21 I=0.54
+  tau=0.16 z=-0.23 I=0.54
+  tau=0.17 z=-0.22 I=0.54
+  tau=0.18 z=-0.08 I=0.54
+  tau=0.19 z=+0.29 I=0.55
+  tau=0.20 z=+0.71 I=0.56
+  tau=0.21 z=+0.82 I=0.58
+  tau=0.22 z=+0.80 I=0.60
+  tau=0.23 z=+0.75 I=0.63
+  tau=0.24 z=+0.67 I=0.65
+  tau=0.25 z=+0.52 I=0.67
+  tau=0.26 z=+0.38 I=0.68
+  tau=0.27 z=+0.20 I=0.69
+  tau=0.28 z=+0.01 I=0.69
+  tau=0.29 z=-0.16 I=0.69
+  tau=0.30 z=-0.23 I=0.68
+  tau=0.31 z=-0.16 I=0.68
+  tau=0.32 z=-0.09 I=0.68
+  tau=0.33 z=-0.02 I=0.69
+  tau=0.34 z=-0.02 I=0.70
+  tau=0.35 z=-0.02 I=0.70
+  tau=0.36 z=-0.05 I=0.71
+  tau=0.37 z=-0.08 I=0.72
+  tau=0.38 z=-0.15 I=0.72
+  tau=0.39 z=-0.13 I=0.72
+  tau=0.40 z=-0.15 I=0.73

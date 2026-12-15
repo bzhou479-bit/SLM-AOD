@@ -1,0 +1,82 @@
+<style>
+body{font-family:Inter,"Helvetica Neue",Arial,sans-serif;margin:14px;color:#14161a;background:#fff;max-width:820px}
+h1{font-size:19px;font-weight:600;margin:0 0 4px}
+.sub{font-size:13px;color:#6b7078;margin:0 0 12px;line-height:1.45}
+.row{display:flex;align-items:center;gap:12px;margin:0 0 8px;font-size:14px}
+.row input[type=range]{flex:1}
+.chk{display:flex;gap:18px;font-size:13px;color:#444;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+.met{background:#f4f5f7;border-radius:8px;padding:8px 10px}.met span{display:block;font-size:12px;color:#6b7078}.met b{font-size:17px;font-weight:600}
+.cap{font-size:12px;fill:#6b7078}.lab{font-size:13px;fill:#14161a}.ttl{font-size:14px;font-weight:600;fill:#14161a}
+@media (max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<h1>Where T2 must image: the virtual pivot P* vs move time</h1>
+<p class="sub">Full simulation of the setup being built: 912 nm, G&amp;H AODF 4085 (12 mm beam), 2 mm beam on the SLM, d = 52.5 mm, SLM tilted 20° in the scan plane, full 30 MHz band, min-jerk move. Each move time has its own tilt-corrected hologram. P* is the plane between P and the SLM where the corrected chief rays cross; the first T2 lens (f = 100 mm) has to sit 47.5 mm + s from the SLM to image it.</p>
+<div class="row"><label for="T">Move time T</label><input type="range" id="T" min="0" max="14" step="1" value="2"><b id="To" style="min-width:170px"></b></div>
+<div class="chk"><label><input type="checkbox" id="holo" checked> hologram on</label><label><input type="checkbox" id="back" checked> back-extend the corrected rays</label></div>
+<svg width="100%" viewBox="0 0 800 330" id="geo"></svg>
+<div class="grid">
+<div class="met"><span>P* offset s from P</span><b id="m1"></b></div>
+<div class="met"><span>First T2 lens from SLM</span><b id="m2"></b></div>
+<div class="met"><span>Hologram deflection at the ends</span><b id="m3"></b></div>
+<div class="met"><span>True atom distance</span><b id="m4"></b></div>
+</div>
+<svg width="100%" viewBox="0 0 800 250" id="sv"></svg>
+<svg width="100%" viewBox="0 0 800 270" id="wk"></svg>
+<script>
+__PD__
+const ns='http://www.w3.org/2000/svg',GRAY='#9aa0a8',LAS='#ff4f00',BLUE='#2f6f8f',INK='#14161a',MUTE='#6b7078',RULE='#d9dbdf',OK='#0f8a5f';
+function el(p,tag,a,txt){const e=document.createElementNS(ns,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+const d=PD.d,tb=Math.tan(PD.beta*Math.PI/180),M=PD.M,TA=PD.taus,N=TA.length,TEST=2;  // row 2 = 763 us test move
+const geo=document.getElementById('geo'),sv=document.getElementById('sv'),wk=document.getElementById('wk');
+const zs=7.2,xs=14,z0=40,y0=158,GX=z=>z0+z*zs,GY=x=>y0-x*xs;
+function draw(){
+ const k=+document.getElementById('T').value,R=PD.rows[k],on=document.getElementById('holo').checked,bk=document.getElementById('back').checked;
+ const s=on?R.s:0;document.getElementById('To').textContent=`${R.T} µs · ${(R.D/R.T).toFixed(2)} m/s`;
+ // ---- geometry (unfolded) ----
+ geo.innerHTML='';
+ el(geo,'line',{x1:GX(-4),y1:y0,x2:GX(100),y2:y0,stroke:RULE,'stroke-width':1});
+ el(geo,'line',{x1:GX(0),y1:GY(8.5),x2:GX(0),y2:GY(-8.5),stroke:INK,'stroke-width':1.2});
+ el(geo,'text',{x:GX(0),y:GY(8.5)-8,'text-anchor':'middle',class:'lab'},'P');
+ const xa=-8.2,xb=8.2;el(geo,'line',{x1:GX(d+xa*tb),y1:GY(xa),x2:GX(d+xb*tb),y2:GY(xb),stroke:'#2a2d33','stroke-width':4});
+ el(geo,'text',{x:GX(d+xa*tb)-10,y:GY(xa)+22,'text-anchor':'middle',class:'lab'},'SLM, 20° (unfolded)');
+ const pick=[0,3,6,9,12,16,20,24,28,31,34,37,40];
+ for(const i of pick){const xh=R.xh[i],zh=R.zh[i],ang=on?R.P[i]:R.V[i],x0=on?(R.C[i]):0;
+  const xAt=z=>x0+z*ang;  // corrected chief ray in the unfolded frame
+  el(geo,'line',{x1:GX(0),y1:GY(0),x2:GX(zh),y2:GY(xh),stroke:GRAY,'stroke-width':1.1});
+  el(geo,'line',{x1:GX(zh),y1:GY(xAt(zh)),x2:GX(zh+24),y2:GY(xAt(zh+24)),stroke:LAS,'stroke-width':1.8});
+  if(bk)el(geo,'line',{x1:GX(zh),y1:GY(xAt(zh)),x2:GX(0),y2:GY(xAt(0)),stroke:LAS,'stroke-width':1,'stroke-dasharray':'4 4',opacity:0.8});}
+ el(geo,'circle',{cx:GX(s),cy:y0,r:6,fill:LAS});el(geo,'text',{x:GX(s),y:y0+26,'text-anchor':'middle',class:'lab',fill:LAS},on?'P*':'P* = P');
+ const st=PD.rows[TEST].s;if(on&&k!==TEST){el(geo,'circle',{cx:GX(st),cy:y0,r:6,fill:'none',stroke:LAS,'stroke-width':1.5,'stroke-dasharray':'3 3'});el(geo,'text',{x:GX(st),y:y0+44,'text-anchor':'middle',class:'cap'},'test move (763 µs)');}
+ el(geo,'text',{x:GX(-4),y:308,class:'cap'},'gray: incident chief rays from P   orange: chief rays after the hologram (simulated), dashed: traced back toward P');
+ el(geo,'text',{x:GX(-4),y:324,class:'cap'},'axial scale to the mm; transverse ×2 exaggerated (sweep ±6.4 mm on the SLM)');
+ // ---- metrics ----
+ document.getElementById('m1').textContent=on?`${R.s.toFixed(1)} mm`:'0 (no hologram)';
+ document.getElementById('m2').textContent=`${(47.5+s).toFixed(1)} mm`;
+ document.getElementById('m3').textContent=on?`${(R.dl[0]*1e3).toFixed(0)} / +${(R.dl[N-1]*1e3).toFixed(0)} mrad`:'0';
+ document.getElementById('m4').textContent=on?`${R.D.toFixed(0)} µm`:'557 µm';
+ // ---- s vs T ----
+ sv.innerHTML='';const px=70,pw=690,py=34,ph=160,Tmin=600,Tmax=3100,SX=T=>px+(Math.log(T)-Math.log(Tmin))/(Math.log(Tmax)-Math.log(Tmin))*pw,SY=v=>py+ph-v/14*ph;
+ el(sv,'text',{x:px-58,y:18,class:'ttl'},'P* offset s vs move time (full simulation)');
+ el(sv,'rect',{x:SX(Tmin),y:py,width:SX(694)-SX(Tmin),height:ph,fill:'#f4f5f7'});
+ el(sv,'text',{x:SX(Tmin)+6,y:py+ph-22,class:'cap'},'beyond the');el(sv,'text',{x:SX(Tmin)+6,y:py+ph-8,class:'cap'},'limit');
+ for(const v of [0,4,8,12]){el(sv,'line',{x1:px,y1:SY(v),x2:px+pw,y2:SY(v),stroke:RULE});el(sv,'text',{x:px-8,y:SY(v)+4,'text-anchor':'end',class:'cap'},v+' mm')}
+ for(const T of [700,1000,1500,2000,3000])el(sv,'text',{x:SX(T),y:py+ph+18,'text-anchor':'middle',class:'cap'},T+' µs');
+ let p='';PD.rows.forEach((r,i)=>{p+=(i?'L':'M')+SX(r.T).toFixed(1)+' '+SY(r.s).toFixed(1)});el(sv,'path',{d:p,fill:'none',stroke:LAS,'stroke-width':2.5});
+ PD.rows.forEach((r,i)=>el(sv,'circle',{cx:SX(r.T),cy:SY(r.s),r:i===k?7:3,fill:i===k?LAS:'#fff',stroke:LAS,'stroke-width':1.5}));
+ el(sv,'text',{x:px+pw,y:py+ph+40,'text-anchor':'end',class:'cap'},'s falls roughly as 1/T: the hologram (and its outward deflection) is weaker for slower moves');
+ // ---- walk ----
+ wk.innerHTML='';const qx=70,qw=690,qy=34,qh=170,wm=12,WX=t=>qx+t*qw,WY=w=>qy+qh/2-w/wm*qh/2;
+ el(wk,'text',{x:qx-58,y:18,class:'ttl'},'Beam walk on the objective back aperture during the move');
+ el(wk,'rect',{x:qx,y:WY(4),width:qw,height:WY(-4)-WY(4),fill:'#eef6f2'});
+ for(const v of [-12,-8,-4,0,4,8,12]){el(wk,'line',{x1:qx,y1:WY(v),x2:qx+qw,y2:WY(v),stroke:RULE,'stroke-width':v?0.6:1});el(wk,'text',{x:qx-8,y:WY(v)+4,'text-anchor':'end',class:'cap'},v)}
+ const curve=(sx,col,dash,lw)=>{let q='';for(let i=0;i<N;i++){const w=Math.max(-wm,Math.min(wm,(R.C[i]+sx*R.P[i])*M));q+=(i?'L':'M')+WX(TA[i]).toFixed(1)+' '+WY(w).toFixed(1)}el(wk,'path',{d:q,fill:'none',stroke:col,'stroke-width':lw,'stroke-dasharray':dash})};
+ if(on){curve(0,BLUE,'2 5',2);curve(st,LAS,'7 5',2);curve(R.s,LAS,'',3)}
+ else{let q='';for(let i=0;i<N;i++)q+=(i?'L':'M')+WX(TA[i]).toFixed(1)+' '+WY(0).toFixed(1);el(wk,'path',{d:q,fill:'none',stroke:LAS,'stroke-width':3})}
+ el(wk,'text',{x:qx,y:qy+qh+18,class:'cap'},'τ = 0');el(wk,'text',{x:qx+qw,y:qy+qh+18,'text-anchor':'end',class:'cap'},'τ = 1');
+ el(wk,'text',{x:qx+qw/2,y:qy+qh+18,'text-anchor':'middle',class:'cap'},'walk (mm); green band ±4 mm: the 6 mm beam radius stays inside the 20 mm pupil');
+ if(on){el(wk,'text',{x:qx,y:qy+qh+40,class:'cap'},`solid: T2 images this move's P* (±${R.w.toFixed(1)} mm)   dashed: T2 left at the test-move P* (s = ${st.toFixed(1)} mm)   dotted: T2 images P (±${R.wP.toFixed(1)} mm)`);}
+ else el(wk,'text',{x:qx,y:qy+qh+40,class:'cap'},'without the hologram every chief ray pivots about P, so imaging P gives no walk (but the trap defocuses)');
+}
+['T','holo','back'].forEach(id=>document.getElementById(id).addEventListener('input',draw));draw();
+</script>
