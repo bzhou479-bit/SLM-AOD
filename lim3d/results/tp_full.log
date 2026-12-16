@@ -1,0 +1,17 @@
+full nominal 0.35
+full ds -8: peak min 0.06
+full ds -4: peak min 0.35
+full ds -2: peak min 0.35
+full ds -1: peak min 0.35
+full ds +1: peak min 0.35
+full ds +2: peak min 0.34
+full ds +4: peak min 0.19
+full ds +8: peak min 0.03
+full reg -200: peak min 0.33
+full reg -100: peak min 0.34
+full reg +100: peak min 0.34
+full reg +200: peak min 0.33
+full dd -4: peak min 0.16
+full dd -2: peak min 0.29
+full dd +2: peak min 0.32
+full dd +4: peak min 0.25

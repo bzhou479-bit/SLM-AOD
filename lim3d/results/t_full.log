@@ -1,0 +1,26 @@
+full: T=387 us s0=22.9 mm nominal ratio 0.39
+  full ds -2 mm: ratio 0.36 -> ok
+  full ds -4 mm: ratio 0.37 -> ok
+  full ds -8 mm: ratio 0.25 -> ok
+  full ds -16 mm: ratio 0.11 -> ok
+  full ds +2 mm: ratio 0.35 -> ok
+  full ds +4 mm: ratio 0.38 -> ok
+  full ds +8 mm: ratio 0.25 -> ok
+  full ds +16 mm: ratio 0.07 -> ok
+  full reg -25 um: ratio 0.39 -> ok
+  full reg -50 um: ratio 0.38 -> ok
+  full reg -100 um: ratio 0.38 -> ok
+  full reg -200 um: ratio 0.40 -> ok
+  full reg +25 um: ratio 0.40 -> ok
+  full reg +50 um: ratio 0.40 -> ok
+  full reg +100 um: ratio 0.41 -> ok
+  full reg +200 um: ratio 0.43 -> ok
+  full dd -0.5 mm: ratio 0.38 -> ok
+  full dd -1 mm: ratio 0.36 -> ok
+  full dd -2 mm: ratio 0.36 -> ok
+  full dd -4 mm: ratio 0.48 -> ok
+  full dd +0.5 mm: ratio 0.40 -> ok
+  full dd +1 mm: ratio 0.40 -> ok
+  full dd +2 mm: ratio 0.42 -> ok
+  full dd +4 mm: ratio 0.56 -> SPLIT
+DONE full {'T': 0.00038720000000000003, 's0': 0.022866263010207423, 'nominal': 0.39379436227134723, 'ds-': {'ok': 0.016, 'first_fail': None}, 'ds+': {'ok': 0.016, 'first_fail': None}, 'reg-': {'ok': 0.0002, 'first_fail': None}, 'reg+': {'ok': 0.0002, 'first_fail': None}, 'dd-': {'ok': 0.004, 'first_fail': None}, 'dd+': {'ok': 0.002, 'first_fail': 0.004}}

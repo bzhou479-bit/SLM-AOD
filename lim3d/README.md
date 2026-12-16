@@ -1,0 +1,71 @@
+# lim3d: practical speed limits on the 3D trap criterion (2026-12-16)
+
+Every 912 nm design, true 200 um and full-band moves, for two SLMs (PLUTO-2.1 and GAEA-2.1).
+This folder replaces the 2 zR line-focus rule in `audit/prac.py` as the speed criterion.
+
+## Criterion
+
+A move of duration T passes if all of these hold:
+
+1. **Trap single.** At every instant (160 per move), the 3D trap has no second local maximum >= 50% of the main peak behind a dip >= 1% of the peak. This is Caltech's no-split criterion applied to the real trap.
+   - The trap is I(x,y,z) = Ix(x,z) x Iy(z). Ix comes from the full model (AOD, tilted-SLM hologram, T2 imaging P*, 20 mm objective aperture). Iy = 1/sqrt(1+(z/zR)^2) is the static tone.
+   - Grid: 0.05 zR x 0.05 w0 over +-6. Saddles are found with 8-connectivity.
+   - Focusing uses the lab pupil coordinate M_post*(xi + s*vx).
+   - The 2 um pupil grid (N = 8192) is used when the hologram slope exceeds 550 rad/mm.
+2. **Trap present.** The peak is >= 0.2 of an ideal trap, i.e. <= 5x power.
+3. **SLM efficiency.** The footprint-averaged first-order efficiency is >= 0.2 at the move ends. Flyback dX is 10 um for PLUTO and 4 um for GAEA; the LC walk-off is included.
+4. **Nyquist.** The hologram slope is <= pi/p: 393 rad/mm (PLUTO, 8 um) or 840 rad/mm (GAEA, 3.74 um).
+
+Rules 3–4 come from a slow-to-fast scan in T (`slmlim.py`). Rule 1 is tested at the GAEA limit and bisected if it fails (`worker.py`). True 200 um moves scan downward from the old limit and are then bisected.
+
+The plain AOD is judged by the same test (`job3.py`). Its trap splits at a line-focus offset of 2.59 zR, so v_plain = v(2 zR) x 1.295:
+
+| Design | v_plain |
+| --- | --- |
+| G&H 12 mm | 0.113 m/s |
+| G&H 9 mm | 0.151 m/s |
+| G&H 6 mm | 0.226 m/s |
+| AA | 0.208 m/s |
+| 4100 (1064 nm) | 1.18 m/s |
+
+## Files
+
+| File | What it does |
+| --- | --- |
+| `common.py` | Loads `audit/prac.py` (configs, simulator) and defines the SLMs, the 18 rows, `D_for`, `slope`, `eta_min` and `build4100`. All JSON goes to `results/`. |
+| `slmlim.py` | Efficiency and Nyquist limits per row and SLM → `slmlim.json` |
+| `split3d.py` | `split_test(key, mode, T)`: the 3D test (verdict, side-lobe ratio, min peak, P* offset s) |
+| `worker.py` | `python worker.py resA.json AA_912_1.5:full AA_912_1.5:200 ...` (trap limits) |
+| `job3.py` | Plain-AOD calibration (G&H bisected; AA and 4100 predicted, then verified) and the 4100 hologram limit → `res3.json` |
+| `pluto_chk.py` | 3D test at the PLUTO full-band limits → `pluto_*.json` |
+| `summary.py` | Practical limit per SLM: max(T_trap, T_eff, T_nyq), with v, true distance, depth, gain → `summary.json`, `summary.txt` |
+| `slopes_at_lim.py` | AOD sweep, endpoint shift and hologram slope at each limit → `slopes_at_lim.json` |
+| `tol3d.py`, `tolpeak.py` | Setup tolerances (first T2 lens Δs, registration, drift) at 1.1x the GAEA limit → `tol3d.json`, logs |
+
+Run from anywhere: `python lim3d/summary.py`. Full reruns of `worker.py` take hours per row group on 2 cores.
+
+## Results (912 nm; speeds are true atom distance / T)
+
+| Design | Move | PLUTO-2.1 | GAEA-2.1 |
+| --- | --- | --- | --- |
+| AA, 1.5 mm SLM beam | 200 um | 4.75 m/s (42 us, depth) | same |
+| AA, 1.5 mm SLM beam | full band | 1.51 m/s, 474 um (eff.) | 3.05 m/s, 659 um (trap lost, pupil walk) |
+| AA, 2 mm | 200 um | 5.13 m/s (39 us, depth) | same |
+| AA, 2 mm | full band | 2.67 m/s, 533 um (eff.) | 4.12 m/s, 665 um (trap lost) |
+| G&H, 1.5 mm | 200 um | 2.51 m/s (80 us, depth) | same |
+| G&H, 1.5 mm | full band | 0.80 m/s, 720 um (eff.) | 1.64 m/s, 898 um (eff.) |
+| G&H, 2 mm | 200 um | 1.87 m/s (107 us, split) | same |
+| G&H, 2 mm | full band | 1.44 m/s, 778 um (eff.) | 2.96 m/s, 1024 um (eff.) |
+| G&H setup, 2 mm at 20° | 200 um | 1.85 m/s (108 us, split) | same |
+| G&H setup, 2 mm at 20° | full band | 1.42 m/s, 772 um (eff.) | 2.84 m/s, 998 um (eff.) |
+
+Options and minimum depths are in `results/summary.txt`.
+
+Setup tolerances at 1.1x the GAEA limit:
+
+| Move | First T2 lens | Registration | Drift |
+| --- | --- | --- | --- |
+| Full band | -4 / +2 mm (fails by depth) | +-200 um | +-2 mm |
+| 200 um | -16 / +8 mm | -100 / +50 um | +-4 mm |
+
+Trap-limited is not atom-limited. The 200 um moves need a peak acceleration of 1–7.6e5 m/s², while a trap holds about 1.1e5 m/s² per mK of depth.

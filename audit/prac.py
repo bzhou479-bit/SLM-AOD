@@ -1,3 +1,4 @@
+# NOTE (2026-12-16): the 2 zR line-focus speed rule in this file is retired; the speed criterion is the 3D trap test in lim3d/. This file stays as the simulator core (CFG, build, met) that lim3d/ loads.
 """Practical speed limits with a finite objective aperture (20 mm diameter) and T2 imaging the virtual pivot P*.
 Conditions over the whole move: max|z| <= 2 zR, endpoint eta_min >= 0.2 (dX = 10 um + walk-off), slope <= pi/8um.
 Full band: P* (s) optimized for each (D,T) (the design move). 200 um moves: s fixed at the full-band design value."""

@@ -1,0 +1,20 @@
+plain G&H T=4743.4 us: SPLIT (ratio 0.97), v=0.117 m/s over 557 um, slope 0, s 0.0
+plain G&H T=4870.0 us: SPLIT (ratio 0.96), v=0.114 m/s over 557 um, slope 0, s 0.0
+plain G&H T=4934.6 us: single (ratio 0.00), v=0.113 m/s over 557 um, slope 0, s 0.0
+G&H plain: 2 zR closed form at 6.40 ms; 3D test passes from 4.93 ms -> line-focus offset at the limit 2.59 zR (fails at 2.63)
+plain AA T=1378.7 us: SPLIT (ratio 0.97), v=0.219 m/s over 302 um, slope 0, s 0.0
+plain AA T=1523.8 us: single (ratio 0.00), v=0.198 m/s over 302 um, slope 0, s 0.0
+plain 4100 T=107.6 us: SPLIT (ratio 0.97), v=1.239 m/s over 133 um, slope 0, s 0.0
+plain 4100 T=119.0 us: single (ratio 0.00), v=1.121 m/s over 133 um, slope 0, s 0.0
+4100 PLUTO: SLM limit (eff/Nyquist) at 28.5 us
+4100 GAEA: SLM limit (eff/Nyquist) at 24.4 us
+4100 hologram T=80.0 us: single (ratio 0.00), v=2.118 m/s over 169 um, slope 42, s 49.9
+4100 hologram T=61.5 us: single (ratio 0.00), v=3.007 m/s over 185 um, slope 60, s 65.6
+4100 hologram T=47.3 us: single (ratio 0.00), v=4.460 m/s over 211 um, slope 91, s 86.2
+4100 hologram T=36.4 us: single (ratio 0.07), v=7.177 m/s over 261 um, slope 150, s 114.5
+4100 hologram T=28.0 us: SPLIT (ratio 1.00), v=6.270 m/s over 176 um, slope 307, s 0.0
+4100 hologram T=31.9 us: SPLIT (ratio 1.00), v=7.269 m/s over 232 um, slope 205, s 43.1
+4100 hologram T=34.1 us: single (ratio 0.08), v=8.267 m/s over 282 um, slope 174, s 122.4
+4100 hologram T=33.0 us: single (ratio 0.09), v=8.920 m/s over 294 um, slope 188, s 113.6
+4100 hologram T=32.5 us: single (ratio 0.00), v=9.274 m/s over 301 um, slope 196, s 80.3
+DONE {'T_ok': np.float64(3.246457437386284e-05), 'T_split': np.float64(3.193656875036974e-05)}

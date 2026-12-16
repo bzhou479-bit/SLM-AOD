@@ -1,0 +1,53 @@
+  GH_912_2.0_b20 200 T=448 us: single (max ratio 0.21 at tau 0.19), Dtrue 200 um, 0.45 m/s, slope 29 rad/mm, s 5.8 mm, peak min 0.56
+  GH_912_2.0_b20 200 T=299 us: single (max ratio 0.30 at tau 0.19), Dtrue 199 um, 0.67 m/s, slope 42 rad/mm, s 8.2 mm, peak min 0.45
+  GH_912_2.0_b20 200 T=199 us: single (max ratio 0.40 at tau 0.19), Dtrue 199 um, 1.00 m/s, slope 59 rad/mm, s 11.7 mm, peak min 0.35
+  GH_912_2.0_b20 200 T=133 us: single (max ratio 0.47 at tau 0.18), Dtrue 198 um, 1.49 m/s, slope 81 rad/mm, s 15.9 mm, peak min 0.26
+  GH_912_2.0_b20 200 T=88 us: SPLIT (max ratio 0.52 at tau 0.17), Dtrue 196 um, 2.21 m/s, slope 107 rad/mm, s 20.8 mm, peak min 0.20
+  GH_912_2.0_b20 200 T=108 us: single (max ratio 0.50 at tau 0.18), Dtrue 197 um, 1.81 m/s, slope 94 rad/mm, s 18.2 mm, peak min 0.23
+  GH_912_2.0_b20 200 T=98 us: SPLIT (max ratio 0.51 at tau 0.18), Dtrue 196 um, 2.00 m/s, slope 100 rad/mm, s 19.6 mm, peak min 0.21
+  GH_912_2.0_b20 200 T=103 us: SPLIT (max ratio 0.50 at tau 0.17), Dtrue 196 um, 1.91 m/s, slope 97 rad/mm, s 18.9 mm, peak min 0.22
+  GH_912_2.0_b20 200 T=106 us: SPLIT (max ratio 0.50 at tau 0.17), Dtrue 197 um, 1.86 m/s, slope 95 rad/mm, s 18.7 mm, peak min 0.22
+DONE GH_912_2.0_b20:200: {'T_ok': np.float64(0.00010838236096462851), 'T_split': np.float64(0.00010567029105010427)} (15 min)
+  GH_912_2.0 200 T=390 us: single (max ratio 0.25 at tau 0.19), Dtrue 199 um, 0.51 m/s, slope 34 rad/mm, s 6.5 mm, peak min 0.52
+  GH_912_2.0 200 T=260 us: single (max ratio 0.34 at tau 0.19), Dtrue 198 um, 0.76 m/s, slope 48 rad/mm, s 9.3 mm, peak min 0.41
+  GH_912_2.0 200 T=173 us: single (max ratio 0.42 at tau 0.18), Dtrue 197 um, 1.14 m/s, slope 67 rad/mm, s 12.8 mm, peak min 0.32
+  GH_912_2.0 200 T=116 us: single (max ratio 0.49 at tau 0.18), Dtrue 195 um, 1.69 m/s, slope 91 rad/mm, s 17.3 mm, peak min 0.24
+  GH_912_2.0 200 T=77 us: SPLIT (max ratio 0.53 at tau 0.17), Dtrue 192 um, 2.49 m/s, slope 118 rad/mm, s 22.6 mm, peak min 0.18
+  GH_912_2.0 200 T=94 us: SPLIT (max ratio 0.51 at tau 0.18), Dtrue 194 um, 2.06 m/s, slope 104 rad/mm, s 19.8 mm, peak min 0.21
+  GH_912_2.0 200 T=104 us: SPLIT (max ratio 0.50 at tau 0.17), Dtrue 195 um, 1.86 m/s, slope 97 rad/mm, s 18.7 mm, peak min 0.22
+  GH_912_2.0 200 T=110 us: single (max ratio 0.49 at tau 0.18), Dtrue 195 um, 1.77 m/s, slope 94 rad/mm, s 18.0 mm, peak min 0.23
+  GH_912_2.0 200 T=107 us: single (max ratio 0.50 at tau 0.17), Dtrue 195 um, 1.82 m/s, slope 95 rad/mm, s 18.2 mm, peak min 0.23
+DONE GH_912_2.0:200: {'T_ok': np.float64(0.00010709611550795203), 'T_split': np.float64(0.00010441623152824872)} (10 min)
+  GH_912_1.5 200 T=339 us: single (max ratio 0.24 at tau 0.18), Dtrue 199 um, 0.59 m/s, slope 65 rad/mm, s 7.1 mm, peak min 0.51
+  GH_912_1.5 200 T=226 us: single (max ratio 0.32 at tau 0.18), Dtrue 198 um, 0.88 m/s, slope 91 rad/mm, s 9.9 mm, peak min 0.41
+  GH_912_1.5 200 T=151 us: single (max ratio 0.40 at tau 0.17), Dtrue 197 um, 1.31 m/s, slope 122 rad/mm, s 13.4 mm, peak min 0.31
+  GH_912_1.5 200 T=100 us: single (max ratio 0.46 at tau 0.17), Dtrue 195 um, 1.94 m/s, slope 159 rad/mm, s 17.4 mm, peak min 0.24
+  GH_912_1.5 200 T=67 us: single (max ratio 0.50 at tau 0.17), Dtrue 192 um, 2.87 m/s, slope 199 rad/mm, s 21.6 mm, peak min 0.18
+  GH_912_1.5 200 T=45 us: SPLIT (max ratio 0.72 at tau 1.00), Dtrue 186 um, 4.16 m/s, slope 238 rad/mm, s 25.6 mm, peak min 0.06
+  GH_912_1.5 200 T=55 us: SPLIT (max ratio 0.65 at tau 0.23), Dtrue 189 um, 3.46 m/s, slope 219 rad/mm, s 23.5 mm, peak min 0.12
+  GH_912_1.5 200 T=61 us: SPLIT (max ratio 0.61 at tau 0.01), Dtrue 191 um, 3.15 m/s, slope 209 rad/mm, s 22.7 mm, peak min 0.16
+  GH_912_1.5 200 T=64 us: SPLIT (max ratio 0.50 at tau 0.17), Dtrue 191 um, 3.01 m/s, slope 204 rad/mm, s 22.1 mm, peak min 0.17
+  GH_912_1.5 200 T=65 us: single (max ratio 0.50 at tau 0.17), Dtrue 192 um, 2.94 m/s, slope 202 rad/mm, s 21.8 mm, peak min 0.17
+DONE GH_912_1.5:200: {'T_ok': np.float64(6.528733756024155e-05), 'T_split': np.float64(6.365364161174394e-05)} (13 min)
+  AA_912_1.5 200 T=141 us: single (max ratio 0.20 at tau 0.16), Dtrue 198 um, 1.40 m/s, slope 130 rad/mm, s 26.5 mm, peak min 0.51
+  AA_912_1.5 200 T=94 us: single (max ratio 0.27 at tau 0.16), Dtrue 197 um, 2.09 m/s, slope 167 rad/mm, s 34.0 mm, peak min 0.40
+  AA_912_1.5 200 T=63 us: single (max ratio 0.33 at tau 0.16), Dtrue 195 um, 3.12 m/s, slope 207 rad/mm, s 42.0 mm, peak min 0.30
+  AA_912_1.5 200 T=42 us: single (max ratio 0.37 at tau 0.17), Dtrue 193 um, 4.62 m/s, slope 245 rad/mm, s 49.5 mm, peak min 0.20
+  AA_912_1.5 200 T=28 us: single (max ratio 0.40 at tau 0.17), Dtrue 189 um, 6.79 m/s, slope 278 rad/mm, s 55.9 mm, peak min 0.10
+  AA_912_1.5 200 T=19 us: SPLIT (max ratio 0.66 at tau 1.00), Dtrue 180 um, 9.68 m/s, slope 306 rad/mm, s 60.8 mm, peak min 0.04
+  AA_912_1.5 200 T=23 us: SPLIT (max ratio 0.57 at tau 0.00), Dtrue 185 um, 8.15 m/s, slope 293 rad/mm, s 58.5 mm, peak min 0.06
+  AA_912_1.5 200 T=25 us: SPLIT (max ratio 0.58 at tau 0.00), Dtrue 187 um, 7.45 m/s, slope 286 rad/mm, s 57.2 mm, peak min 0.08
+  AA_912_1.5 200 T=26 us: SPLIT (max ratio 0.58 at tau 0.00), Dtrue 188 um, 7.11 m/s, slope 282 rad/mm, s 56.6 mm, peak min 0.09
+  AA_912_1.5 200 T=27 us: single (max ratio 0.40 at tau 0.17), Dtrue 189 um, 6.95 m/s, slope 280 rad/mm, s 56.3 mm, peak min 0.10
+DONE AA_912_1.5:200: {'T_ok': np.float64(2.715491031266684e-05), 'T_split': np.float64(2.6475408457981996e-05)} (19 min)
+  AA_912_2.0 200 T=161 us: single (max ratio 0.22 at tau 0.17), Dtrue 198 um, 1.23 m/s, slope 72 rad/mm, s 25.9 mm, peak min 0.51
+  AA_912_2.0 200 T=107 us: single (max ratio 0.29 at tau 0.17), Dtrue 197 um, 1.84 m/s, slope 96 rad/mm, s 35.0 mm, peak min 0.41
+  AA_912_2.0 200 T=72 us: single (max ratio 0.36 at tau 0.16), Dtrue 196 um, 2.73 m/s, slope 124 rad/mm, s 44.9 mm, peak min 0.32
+  AA_912_2.0 200 T=48 us: single (max ratio 0.41 at tau 0.16), Dtrue 193 um, 4.05 m/s, slope 154 rad/mm, s 55.2 mm, peak min 0.24
+  AA_912_2.0 200 T=32 us: single (max ratio 0.45 at tau 0.17), Dtrue 190 um, 5.96 m/s, slope 183 rad/mm, s 65.2 mm, peak min 0.17
+  AA_912_2.0 200 T=21 us: SPLIT (max ratio 0.69 at tau 0.00), Dtrue 182 um, 8.58 m/s, slope 208 rad/mm, s 73.8 mm, peak min 0.04
+  AA_912_2.0 200 T=26 us: SPLIT (max ratio 0.60 at tau 0.21), Dtrue 186 um, 7.18 m/s, slope 196 rad/mm, s 69.9 mm, peak min 0.11
+  AA_912_2.0 200 T=29 us: SPLIT (max ratio 0.60 at tau 0.00), Dtrue 188 um, 6.55 m/s, slope 189 rad/mm, s 67.8 mm, peak min 0.14
+  AA_912_2.0 200 T=30 us: single (max ratio 0.45 at tau 0.17), Dtrue 189 um, 6.25 m/s, slope 186 rad/mm, s 66.5 mm, peak min 0.16
+  AA_912_2.0 200 T=29 us: SPLIT (max ratio 0.60 at tau 1.00), Dtrue 189 um, 6.40 m/s, slope 188 rad/mm, s 66.9 mm, peak min 0.15
+DONE AA_912_2.0:200: {'T_ok': np.float64(3.023078554422058e-05), 'T_split': np.float64(2.9474315550051765e-05)} (18 min)

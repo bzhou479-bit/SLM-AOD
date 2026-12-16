@@ -1,0 +1,60 @@
+{
+ "full": {
+  "T": 0.00038720000000000003,
+  "s0": 0.022866263010207423,
+  "nominal": 0.39379436227134723,
+  "ds-": {
+   "ok": 0.016,
+   "first_fail": null
+  },
+  "ds+": {
+   "ok": 0.016,
+   "first_fail": null
+  },
+  "reg-": {
+   "ok": 0.0002,
+   "first_fail": null
+  },
+  "reg+": {
+   "ok": 0.0002,
+   "first_fail": null
+  },
+  "dd-": {
+   "ok": 0.004,
+   "first_fail": null
+  },
+  "dd+": {
+   "ok": 0.002,
+   "first_fail": 0.004
+  }
+ },
+ "m200": {
+  "T": 0.0001188,
+  "s0": 0.01703303265046063,
+  "nominal": 0.48299013626039017,
+  "ds-": {
+   "ok": 0.016,
+   "first_fail": null
+  },
+  "ds+": {
+   "ok": 0.008,
+   "first_fail": 0.016
+  },
+  "reg-": {
+   "ok": 0.0001,
+   "first_fail": 0.0002
+  },
+  "reg+": {
+   "ok": 5e-05,
+   "first_fail": 0.0001
+  },
+  "dd-": {
+   "ok": 0.004,
+   "first_fail": null
+  },
+  "dd+": {
+   "ok": 0.004,
+   "first_fail": null
+  }
+ }
+}

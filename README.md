@@ -1,13 +1,16 @@
-# SLM-AOD lensing correction: simulation and visualization code (updated 2026-12-15, evening)
+# SLM-AOD lensing correction: simulation and visualization code (updated 2026-12-16)
 
 Cs tweezer transport: a static SLM hologram cancels the cylindrical lens an AOD makes when its RF is chirped.
 Results are documented on the Notion pages "Cylindrical Lensing Correction".
 
-> **Speed criterion (2026-12-15, evening): Caltech's no-split criterion applied to the real 3D trap** (`atomdyn/trapsplit.py`).
-> Every "focus shift" z elsewhere in this code (prac.py, tol*.py, the 2 zR rule, the P* tolerance window, the 4100
-> comparison, endfix/) is the brightest point of the 1D scan-axis intensity, i.e. the line focus. For a pure defocus of
-> one axis it is Caltech's splitting proxy; for the corrected beam it is not (near the move ends the line focus is a flat
-> ~2 zR plateau). The trap-limited speed below replaces it. Heating (atom dynamics) is a separate check, not applied.
+> **Speed criterion (2026-12-16): the 3D trap criterion, in `lim3d/`.** The 3D trap must stay single at every instant (Caltech's
+> no-split test on the real trap) and keep a peak of at least 0.2 of ideal. On top of that, the SLM endpoint efficiency must be at
+> least 0.2 and the hologram slope must stay within the pixel Nyquist limit. Both SLMs (PLUTO-2.1 and GAEA-2.1) are evaluated, and
+> the plain AOD is judged by the same test. Results and tolerances: `lim3d/README.md`.
+> The 2 zR line-focus rule in `audit/prac.py`, `tol*.py`, `tolS.py`, the 4100 comparison and `endfix/` is **retired**. The
+> "focus shift" z there is the brightest point of the 1D scan-axis intensity. For the corrected beam that is a flat plateau near
+> the move ends and does not tell whether the trap splits. Those scripts remain as the simulator core (`prac.met`, `build`, `CFG`)
+> that `lim3d/` builds on. Heating (atom dynamics, `atomdyn/`) is a separate check and is not part of the criterion.
 
 ## Setup
 
@@ -28,7 +31,8 @@ Run these from inside the folder named (several scripts load prac.py from the cu
 
 | Task | Command | Output |
 | --- | --- | --- |
-| Practical speed limits (bisection) | `cd audit && python prac.py GH_912_2.0_b20:full` (configs in `CFG`; `:200` for true 200 um moves; several args allowed) | printed + `prac_*.json`; minutes per design |
+| Practical speed limits, 3D criterion (current) | `python lim3d/summary.py` (inputs from `lim3d/slmlim.py`, `worker.py`, `job3.py`; see `lim3d/README.md`) | `lim3d/results/summary.txt` |
+| Old line-focus limits (retired 2 zR rule) | `cd audit && python prac.py GH_912_2.0_b20:full` (configs in `CFG`; `:200` for true 200 um moves; several args allowed) | printed + `prac_*.json`; minutes per design |
 | Tolerance scans | `cd audit && python tol912.py GH20_full` (see the names at the bottom of tol912.py) | `tol912_*.json`; summarize with `python tolsum2.py` |
 | First T2 lens (P*) tolerance | `cd audit && python tolS.py GH_912_2.0` | `tolS_*.json` |
 | Efficiency limits vs flyback width | `cd tilt2 && python effT.py`; `cd audit && python etaGH.py` / `etaAA.py` | json tables |
