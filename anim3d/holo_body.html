@@ -1,0 +1,115 @@
+<h2 class="sr-only">Interactive to-scale view of the SLM hologram that cancels the AOD chirp lens during a full-band move of the 912 nm setup, with the beam footprint, local lens power and the simulated 3D trap, with and without the hologram.</h2>
+<div id="mv" role="group" aria-label="Move" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px"></div>
+<div style="display:flex;align-items:center;gap:12px;margin:0 0 12px">
+<label for="tau" style="font-size:14px;color:var(--text-secondary)">Move progress</label>
+<input type="range" id="tau" min="0" max="40" step="1" value="5" style="flex:1">
+<span id="tout" style="font-size:14px;font-weight:500;min-width:150px;text-align:right"></span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px">
+<div class="card"><div class="cl">AOD chirp lens, at P</div><div id="m1" class="cv"></div></div>
+<div class="card"><div class="cl">Hologram lens under the beam</div><div id="m2" class="cv"></div></div>
+<div class="card"><div class="cl">3D trap, hologram on</div><div id="m3" class="cv"></div></div>
+<div class="card"><div class="cl">3D trap, plain AOD (same move, no hologram)</div><div id="m4" class="cv"></div></div>
+</div>
+<div id="pcap" class="cap"></div>
+<div style="position:relative;width:100%;height:500px"><canvas id="cp" role="img" aria-label="SLM panel with wrapped hologram phase and the beam footprint" style="width:100%;height:100%"></canvas></div>
+<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-secondary);margin:4px 0 12px">
+<span class="lg"><span style="width:10px;height:10px;border-radius:2px;border:1.5px solid #D85A30"></span>Beam footprint (1/e²)</span>
+<span class="lg"><span style="width:14px;border-top:1.5px dashed #1D9E75"></span>Ends of the chirp region</span>
+<span class="lg"><span style="width:14px;border-top:1.5px solid #878787"></span>Illuminated span</span>
+</div>
+<div id="zcap" class="cap"></div>
+<div style="position:relative;width:100%;height:70px"><canvas id="cz" role="img" aria-label="Zoom on the hologram pixels under the beam center" style="width:100%;height:100%"></canvas></div>
+<div class="cap" style="margin-top:12px">Local lens power of the hologram along the panel, and the power the AOD lens needs at each hit point (diopters, same x scale)</div>
+<div style="position:relative;width:100%;height:150px"><canvas id="cl" role="img" aria-label="Hologram lens power versus panel position, matched to the AOD requirement" style="width:100%;height:100%"></canvas></div>
+<div class="cap" style="margin-top:14px">The trap the atom sees at this instant: x (move axis) vs z (beam axis), y = 0, static tone on y; each map scaled to its own peak, + = trap bottom</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<div><div style="position:relative;width:100%;aspect-ratio:1.15"><canvas id="ha" role="img" aria-label="3D trap x-z map with the hologram" style="width:100%;height:100%"></canvas></div><div id="hac" class="sub"></div></div>
+<div><div style="position:relative;width:100%;aspect-ratio:1.15"><canvas id="hb" role="img" aria-label="3D trap x-z map without the hologram" style="width:100%;height:100%"></canvas></div><div id="hbc" class="sub"></div></div>
+</div>
+<div class="cap" style="margin-top:14px">Over the whole move (hologram on): largest secondary maximum (side lobe, of the main) and trap peak (× ideal trap, same power)</div>
+<div style="position:relative;width:100%;height:190px"><canvas id="cf" role="img" aria-label="Side-lobe ratio and peak versus move progress" style="width:100%;height:100%"></canvas></div>
+<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-secondary);margin:4px 0 0">
+<span class="lg"><span style="width:14px;border-top:2px solid #D85A30"></span>Side lobe (split at 0.5)</span>
+<span class="lg"><span style="width:14px;border-top:2px solid #1D9E75"></span>Peak (floor 0.2)</span>
+</div>
+<div id="foot" style="font-size:12px;color:var(--text-secondary);margin:12px 0 0;line-height:1.5"></div>
+<script>
+__DATA__
+const KEYS=Object.keys(A).sort((a,b)=>+b-+a);let V=null,R=null,MON=null,MOFF=null;
+const cs=getComputedStyle(document.documentElement),TX=cs.getPropertyValue('--text-secondary').trim()||'#666';
+const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+const GRID=dark?'#303030':'#e7e7e7',AX=dark?'#474747':'#c2c2c2';
+const LBL={763:'test move (PLUTO-2.1)',596:'PLUTO-2.1 limit + 10%',387:'GAEA-2.1 limit + 10%'};
+const mv=document.getElementById('mv');
+KEYS.forEach(k=>{const b=document.createElement('button');b.textContent=k+' µs · '+(LBL[k]||A[k].slm.name);b.dataset.k=k;b.onclick=()=>pick(k);mv.appendChild(b)});
+function dec(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function pick(k){V=A[k];R=V.rows.map(r=>({tau:r[0],f:r[1],Sh:r[2],a:r[3],iFP:r[4],iFh:r[5]}));MON=V.on.map(o=>dec(o.map));MOFF=V.off.map(o=>dec(o.map));panelImg=null;
+ [...mv.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));update()}
+function phi(S){const u=(S-V.g0)/V.dg,i=Math.max(0,Math.min(V.ph.length-2,Math.floor(u))),t=u-i,h=V.dg;
+ const p0=V.ph[i],p1=V.ph[i+1],m0=V.sl[i]*h,m1=V.sl[i+1]*h,t2=t*t,t3=t2*t;
+ return (2*t3-3*t2+1)*p0+(t3-2*t2+t)*m0+(-2*t3+3*t2)*p1+(t3-t2)*m1}
+function power(S){const u=(S-V.g0)/V.dg,i=Math.max(0,Math.min(V.Ph.length-2,Math.floor(u))),t=u-i;return V.Ph[i]*(1-t)+V.Ph[i+1]*t}
+function setup(id){const c=document.getElementById(id),r=c.getBoundingClientRect(),k=devicePixelRatio||1;c.width=Math.round(r.width*k);c.height=Math.round(r.height*k);const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);return [g,r.width,r.height]}
+const ML=34,MR=10;let panelImg=null;
+function drawPanel(st){const P=V.slm,PW=P.W,PH=P.H,pc=(V.fmin+V.fmax)/2,S0=pc-PW/2;{const c=document.getElementById('cp'),w=c.getBoundingClientRect().width;c.parentElement.style.height=Math.round((w-ML-MR)*PH/PW+60)+'px'}
+ const [g,W,H]=setup('cp');const top=6,bh=H-58,pw=W-ML-MR,ph_=Math.min(bh,pw*PH/PW),x0=ML,y0=top,X=S=>x0+(S-S0)/PW*pw,Y=y=>y0+ph_/2-y/PH*ph_;
+ const k=devicePixelRatio||1,cols=Math.round(pw*k),rows=Math.round(ph_*k);
+ if(!panelImg||panelImg.width!==cols||panelImg.height!==rows){const off=document.createElement('canvas');off.width=cols;off.height=rows;const og=off.getContext('2d'),im=og.createImageData(cols,1);
+  for(let c=0;c<cols;c++){let re=0,imv=0;for(let s=0;s<8;s++){const S=S0+(c+(s+0.5)/8)/cols*PW,p=phi(S);re+=Math.cos(p);imv+=Math.sin(p)}re/=8;imv/=8;
+   const m=Math.hypot(re,imv),w=((Math.atan2(imv,re)+2*Math.PI)%(2*Math.PI))/(2*Math.PI),v=Math.round(255*(0.5+(w-0.5)*m*0.9));im.data.set([v,v,v,255],c*4)}
+  for(let r=0;r<rows;r++)og.putImageData(im,0,r);panelImg=off}
+ g.drawImage(panelImg,x0,y0,pw,ph_);g.strokeStyle=AX;g.lineWidth=1;g.strokeRect(x0,y0,pw,ph_);
+ g.setLineDash([5,4]);g.strokeStyle='#1D9E75';g.lineWidth=1.5;for(const S of [R[0].Sh,R[R.length-1].Sh]){g.beginPath();g.moveTo(X(S),y0);g.lineTo(X(S),y0+ph_);g.stroke()}g.setLineDash([]);
+ const r=R[st];g.strokeStyle='#D85A30';g.lineWidth=2;g.beginPath();g.ellipse(X(r.Sh),Y(0),1/r.a/PW*pw,1/PH*ph_,0,0,2*Math.PI);g.stroke();
+ g.beginPath();g.arc(X(r.Sh),Y(0),2.5,0,2*Math.PI);g.fillStyle='#D85A30';g.fill();
+ const yb=y0+ph_+8;g.strokeStyle='#878787';g.lineWidth=1.5;g.beginPath();g.moveTo(X(V.fmin),yb);g.lineTo(X(V.fmax),yb);g.stroke();
+ for(const S of [V.fmin,V.fmax]){g.beginPath();g.moveTo(X(S),yb-3);g.lineTo(X(S),yb+3);g.stroke()}
+ g.fillStyle=TX;g.font='11px sans-serif';g.textAlign='center';g.fillText('illuminated '+(V.fmax-V.fmin).toFixed(2)+' mm · chirp region '+(R[R.length-1].Sh-R[0].Sh).toFixed(2)+' mm (x from band-center hit)',X(pc),yb+35);
+ for(const v of [-6,-3,0,3,6])g.fillText((v>0?'+':'')+v,X(v),yb+17);g.textAlign='right';g.fillText('mm',x0+pw,yb+17)}
+function drawZoom(st){const [g,W,H]=setup('cz');const p=V.slm.p/1000,r=R[st],n=150,pw=W-ML-MR,cw=pw/n,c0=Math.round(r.Sh/p)-n/2;
+ for(let i=0;i<n;i++){const S=(c0+i+0.5)*p,q=((phi(S)%(2*Math.PI))+2*Math.PI)%(2*Math.PI),v=Math.round(255*q/(2*Math.PI));g.fillStyle='rgb('+v+','+v+','+v+')';g.fillRect(ML+i*cw,4,Math.ceil(cw),H-24)}
+ g.strokeStyle='#D85A30';g.lineWidth=1.5;g.beginPath();g.moveTo(ML+pw/2,2);g.lineTo(ML+pw/2,H-18);g.stroke();
+ const sv=Math.abs((phi(r.Sh+0.004)-phi(r.Sh-0.004))/0.008),per=2*Math.PI/Math.max(1e-9,sv);
+ g.fillStyle=TX;g.font='11px sans-serif';g.textAlign='left';g.fillText(sv<1?'local fringe period > 6 mm (flat at the center)':'local fringe period '+(per*1000).toFixed(0)+' µm = '+(per/p).toFixed(1)+' pixels',ML,H-4);
+ g.textAlign='right';g.fillText('0 → 2π gray scale',ML+pw,H-4)}
+function drawPower(st){const P=V.slm,PW=P.W,pc=(V.fmin+V.fmax)/2,S0=pc-PW/2;const [g,W,H]=setup('cl');const ymax=Math.ceil(Math.max(...R.map(r=>r.iFh))+0.5);const pw=W-ML-MR,top=8,bot=H-20,X=S=>ML+(S-S0)/PW*pw,Y=v=>bot-(v/ymax)*(bot-top);
+ g.strokeStyle=GRID;g.lineWidth=1;g.fillStyle=TX;g.font='11px sans-serif';g.textAlign='right';const stp=ymax>8?4:2;
+ for(let v=0;v<=ymax;v+=stp){g.beginPath();g.moveTo(ML,Y(v));g.lineTo(ML+pw,Y(v));g.stroke();g.fillText(v,ML-6,Y(v)+4)}
+ g.strokeStyle='#1D9E75';g.lineWidth=2;g.beginPath();for(let i=0;i<=400;i++){const S=S0+i/400*PW,v=power(S);i?g.lineTo(X(S),Y(v)):g.moveTo(X(S),Y(v))}g.stroke();
+ for(const r of R){if(!r.iFh)continue;g.beginPath();g.arc(X(r.Sh),Y(r.iFh),2.5,0,2*Math.PI);g.fillStyle='#D85A30';g.fill()}
+ const r=R[st];g.strokeStyle=AX;g.setLineDash([3,3]);g.beginPath();g.moveTo(X(r.Sh),top);g.lineTo(X(r.Sh),bot);g.stroke();g.setLineDash([]);
+ g.fillStyle=TX;g.textAlign='left';g.fillText('teal: hologram   coral dots: AOD lens needs 1/(F_P − z_hit)',ML+4,H-4)}
+const C0=dark?[28,28,28]:[250,249,246],C1=dark?[159,225,203]:[8,80,65];
+function heat(id,u,o){const [g,W,H]=setup(id);const n=V.grid.n,L=30,B=26,pw=W-L-6,ph=H-B-6,x0=L,y0=4;
+ const off=document.createElement('canvas');off.width=n;off.height=n;const og=off.getContext('2d'),im=og.createImageData(n,n);
+ for(let iz=0;iz<n;iz++)for(let ix=0;ix<n;ix++){const v=Math.pow(u[iz*n+ix]/255,0.8),j=((n-1-iz)*n+ix)*4;for(let c=0;c<3;c++)im.data[j+c]=Math.round(C0[c]+(C1[c]-C0[c])*v);im.data[j+3]=255}
+ og.putImageData(im,0,0);g.imageSmoothingEnabled=true;g.drawImage(off,x0,y0,pw,ph);g.strokeStyle=AX;g.lineWidth=1;g.strokeRect(x0,y0,pw,ph);
+ const X=v=>x0+(v+6)/12*pw,Y=v=>y0+(6-v)/12*ph;g.fillStyle=TX;g.font='11px sans-serif';g.textAlign='center';
+ for(const v of [-6,-3,0,3,6])g.fillText(v,X(v),y0+ph+14);g.fillText('x / w₀',X(0),y0+ph+25);g.textAlign='right';for(const v of [-6,0,6])g.fillText(v,x0-4,Y(v)+4);
+ g.save();g.translate(9,Y(0));g.rotate(-Math.PI/2);g.textAlign='center';g.fillText('z / z_R',0,0);g.restore();
+ g.strokeStyle='#D85A30';g.lineWidth=1.5;const bx=X(o.xb),by=Y(o.zb);g.beginPath();g.moveTo(bx-5,by);g.lineTo(bx+5,by);g.moveTo(bx,by-5);g.lineTo(bx,by+5);g.stroke()}
+function drawTrace(st){const [g,W,H]=setup('cf');const pw=W-ML-MR,top=8,bot=H-22,X=t=>ML+t*pw,Y=v=>top+(1-v)*(bot-top);
+ g.fillStyle=dark?'rgba(216,90,48,0.12)':'rgba(216,90,48,0.08)';g.fillRect(ML,Y(1),pw,Y(0.5)-Y(1));
+ g.strokeStyle=GRID;g.lineWidth=1;g.fillStyle=TX;g.font='11px sans-serif';g.textAlign='right';
+ for(const v of [0,0.2,0.5,1]){g.beginPath();g.moveTo(ML,Y(v));g.lineTo(ML+pw,Y(v));g.stroke();g.fillText(v,ML-6,Y(v)+4)}
+ const line=(k,col)=>{g.strokeStyle=col;g.lineWidth=2;g.beginPath();V.on.forEach((o,i)=>{const p=[X(R[i].tau),Y(o[k])];i?g.lineTo(...p):g.moveTo(...p)});g.stroke()};
+ line('ratio','#D85A30');line('peak','#1D9E75');const r=R[st],o=V.on[st];g.strokeStyle=AX;g.beginPath();g.moveTo(X(r.tau),top);g.lineTo(X(r.tau),bot);g.stroke();
+ for(const [k,c] of [['ratio','#D85A30'],['peak','#1D9E75']]){g.beginPath();g.arc(X(r.tau),Y(o[k]),4,0,2*Math.PI);g.fillStyle=c;g.fill()}
+ g.fillStyle=TX;g.textAlign='left';g.fillText('t = 0',ML,H-6);g.textAlign='right';g.fillText('t = '+V.T.toFixed(0)+' µs',ML+pw,H-6);g.textAlign='left';g.fillText('split region',ML+6,Y(0.5)-6)}
+function update(){const st=+document.getElementById('tau').value,r=R[st],o=V.on[st],f=V.off[st];
+ document.getElementById('tout').textContent=(r.tau*V.T).toFixed(0)+' µs · RF '+(r.f>=0?'+':'−')+Math.abs(r.f).toFixed(1)+' MHz';
+ document.getElementById('m1').textContent=r.iFP?('F = '+(1000/r.iFP).toFixed(0)+' mm'):'none (no chirp)';
+ document.getElementById('m2').textContent=r.iFh?('F = '+(1000/r.iFh).toFixed(0)+' mm'):'none';
+ document.getElementById('m3').textContent=(o.ratio>=0.5?'split':'single')+' · side lobe '+o.ratio.toFixed(2)+' · peak '+o.peak.toFixed(2);
+ const zl=f.zline,sp=Math.abs(zl)>=2.59;document.getElementById('m4').textContent=sp?('split · x focus '+(zl>=0?'+':'−')+Math.abs(zl).toFixed(1)+' z_R away'):('single · x focus '+(zl>=0?'+':'−')+Math.abs(zl).toFixed(1)+' z_R');
+ document.getElementById('pcap').textContent=V.slm.name+' panel to scale, '+V.slm.W+' × '+V.slm.H+' mm ('+V.slm.n+' pixels of '+V.slm.p+' µm across); wrapped hologram phase, carrier not shown';
+ document.getElementById('zcap').textContent='Beam neighborhood at pixel resolution ('+(150*V.slm.p/1000).toFixed(2)+' mm window, 150 pixels)';
+ heat('ha',MON[st],o);heat('hb',MOFF[st],f);
+ document.getElementById('hac').textContent='hologram on, T2 imaging P* · peak '+o.peak.toFixed(2)+' × ideal';
+ document.getElementById('hbc').textContent='plain AOD, T2 imaging P · peak '+f.peak.toFixed(2)+(Math.abs(zl)>6?' · the x line focus lies outside this window':'');
+ drawPanel(st);drawZoom(st);drawPower(st);drawTrace(st);
+ const rm=Math.max(...V.on.map(o=>o.ratio)),pm=Math.min(...V.on.map(o=>o.peak)),zm=Math.max(...V.off.map(o=>Math.abs(o.zline)));
+ document.getElementById('foot').textContent='Setup: 912 nm, G&H AODF 4085 (12 mm beam), full 30 MHz band (557 µm AOD sweep → '+V.Dtrue.toFixed(0)+' µm true atom distance) in '+V.T.toFixed(0)+' µs, 2 mm beam on the '+V.slm.name+' tilted 20°, d = 52.5 mm, T2 ×6 imaging P* at s = '+V.s0.toFixed(1)+' mm (first T2 lens '+(47.5+V.s0).toFixed(1)+' mm from the SLM), 20 mm objective aperture. Whole move with the hologram: largest side lobe '+rm.toFixed(2)+' (split at 0.50), lowest peak '+pm.toFixed(2)+' × ideal (floor 0.20). Plain AOD for the same move: x line focus up to '+zm.toFixed(0)+' z_R from the static-axis focus (splits beyond 2.59 z_R). Largest hologram slope '+V.slope.toFixed(0)+' rad/mm (Nyquist: PLUTO 393, GAEA 840).'}
+document.getElementById('tau').addEventListener('input',update);addEventListener('resize',()=>{panelImg=null;update()});pick(KEYS[0]);
+</script>

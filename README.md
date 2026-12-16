@@ -33,6 +33,7 @@ Run these from inside the folder named (several scripts load prac.py from the cu
 | --- | --- | --- |
 | Practical speed limits, 3D criterion (current) | `python lim3d/summary.py` (inputs from `lim3d/slmlim.py`, `worker.py`, `job3.py`; see `lim3d/README.md`) | `lim3d/results/summary.txt` |
 | Old line-focus limits (retired 2 zR rule) | `cd audit && python prac.py GH_912_2.0_b20:full` (configs in `CFG`; `:200` for true 200 um moves; several args allowed) | printed + `prac_*.json`; minutes per design |
+| L3 motorized stage (L4 following) | `python lim3d/stage.py gaea,test` | `lim3d/results/stage_*.json` |
 | Tolerance scans | `cd audit && python tol912.py GH20_full` (see the names at the bottom of tol912.py) | `tol912_*.json`; summarize with `python tolsum2.py` |
 | First T2 lens (P*) tolerance | `cd audit && python tolS.py GH_912_2.0` | `tolS_*.json` |
 | Efficiency limits vs flyback width | `cd tilt2 && python effT.py`; `cd audit && python etaGH.py` / `etaAA.py` | json tables |
@@ -63,10 +64,10 @@ Run these from inside the folder named (several scripts load prac.py from the cu
 
 | Folder | Rebuild |
 | --- | --- |
-| viz (hologram widget) | `python vizdata.py` (data), page = body.html + vd.js |
-| video2 (beam sweep animation) | open `AOD_beam_sweep_on_SLM_912nm.html`; `python render.py` films it (needs playwright + ffmpeg) |
+| anim3d (current, 3D trap): hologram widget + beam sweep animation | `python animdata.py 763,596,387` (data, ~3 min per move), then `python build.py 387` → `hologram_3d_trap_912nm.html`, `AOD_beam_sweep_on_SLM_912nm.html` (loop) and `stage.html` (for filming with `video2/render.py`) |
+| viz, video2 (old, line-focus metric) | superseded by anim3d (2026-12-16) |
 | aodphase (AOD chirp phase) | edit `body.js`, then `python build.py` |
-| pstar2 (P* vs move time) | `python pdata.py` (~3 min), then rebuild the page from body.html + pd.js |
+| pstar2 (P* vs move time) | `python pdata.py` (~6 min, 352–3000 µs), then `python build.py` |
 | seq (strobe timing diagram) | `npm install`, then `node r.mjs` |
 | layout912 (setup layout deck) | `python views.py` then `node deck.js` (needs shapely, pptxgenjs) |
 

@@ -11,8 +11,8 @@ h1{font-size:19px;font-weight:600;margin:0 0 4px}
 @media (max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <h1>Where T2 must image: the virtual pivot P* vs move time</h1>
-<p class="sub">Full simulation of the setup being built: 912 nm, G&amp;H AODF 4085 (12 mm beam), 2 mm beam on the SLM, d = 52.5 mm, SLM tilted 20° in the scan plane, full 30 MHz band, min-jerk move. Each move time has its own tilt-corrected hologram. P* is the plane between P and the SLM where the corrected chief rays cross; the first T2 lens (f = 100 mm) has to sit 47.5 mm + s from the SLM to image it.</p>
-<div class="row"><label for="T">Move time T</label><input type="range" id="T" min="0" max="14" step="1" value="2"><b id="To" style="min-width:170px"></b></div>
+<p class="sub">Full simulation of the setup being built: 912 nm, G&amp;H AODF 4085 (12 mm beam), 2 mm beam on the SLM, d = 52.5 mm, SLM tilted 20° in the scan plane, full 30 MHz band, min-jerk move. Each move time has its own tilt-corrected hologram. P* is the plane between P and the SLM where the corrected chief rays cross; the first T2 lens (f = 100 mm) has to sit 47.5 mm + s from the SLM to image it. A 25 mm motorized stage (s = 0–25 mm) covers every move down to the GAEA-2.1 operating point (387 µs); L4 follows L3 by the same amount so T2 stays afocal (updated 2026-12-16 with the 3D-criterion limits).</p>
+<div class="row"><label for="T">Move time T</label><input type="range" id="T" min="0" max="15" step="1" value="1"><b id="To" style="min-width:170px"></b></div>
 <div class="chk"><label><input type="checkbox" id="holo" checked> hologram on</label><label><input type="checkbox" id="back" checked> back-extend the corrected rays</label></div>
 <svg width="100%" viewBox="0 0 800 330" id="geo"></svg>
 <div class="grid">
@@ -27,12 +27,13 @@ h1{font-size:19px;font-weight:600;margin:0 0 4px}
 __PD__
 const ns='http://www.w3.org/2000/svg',GRAY='#9aa0a8',LAS='#ff4f00',BLUE='#2f6f8f',INK='#14161a',MUTE='#6b7078',RULE='#d9dbdf',OK='#0f8a5f';
 function el(p,tag,a,txt){const e=document.createElementNS(ns,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
-const d=PD.d,tb=Math.tan(PD.beta*Math.PI/180),M=PD.M,TA=PD.taus,N=TA.length,TEST=2;  // row 2 = 763 us test move
+const d=PD.d,tb=Math.tan(PD.beta*Math.PI/180),M=PD.M,TA=PD.taus,N=TA.length,TEST=9;  // row 9 = 763 us test move
+const REF={352:'GAEA-2.1 limit',387:'GAEA + 10%',542:'PLUTO-2.1 limit',596:'PLUTO + 10%',763:'test move'};
 const geo=document.getElementById('geo'),sv=document.getElementById('sv'),wk=document.getElementById('wk');
 const zs=7.2,xs=14,z0=40,y0=158,GX=z=>z0+z*zs,GY=x=>y0-x*xs;
 function draw(){
  const k=+document.getElementById('T').value,R=PD.rows[k],on=document.getElementById('holo').checked,bk=document.getElementById('back').checked;
- const s=on?R.s:0;document.getElementById('To').textContent=`${R.T} µs · ${(R.D/R.T).toFixed(2)} m/s`;
+ const s=on?R.s:0;document.getElementById('To').textContent=`${R.T} µs · ${(R.D/R.T).toFixed(2)} m/s`+(REF[R.T]?` · ${REF[R.T]}`:'');
  // ---- geometry (unfolded) ----
  geo.innerHTML='';
  el(geo,'line',{x1:GX(-4),y1:y0,x2:GX(100),y2:y0,stroke:RULE,'stroke-width':1});
@@ -56,15 +57,15 @@ function draw(){
  document.getElementById('m3').textContent=on?`${(R.dl[0]*1e3).toFixed(0)} / +${(R.dl[N-1]*1e3).toFixed(0)} mrad`:'0';
  document.getElementById('m4').textContent=on?`${R.D.toFixed(0)} µm`:'557 µm';
  // ---- s vs T ----
- sv.innerHTML='';const px=70,pw=690,py=34,ph=160,Tmin=600,Tmax=3100,SX=T=>px+(Math.log(T)-Math.log(Tmin))/(Math.log(Tmax)-Math.log(Tmin))*pw,SY=v=>py+ph-v/14*ph;
+ sv.innerHTML='';const px=70,pw=690,py=34,ph=160,Tmin=330,Tmax=3100,SX=T=>px+(Math.log(T)-Math.log(Tmin))/(Math.log(Tmax)-Math.log(Tmin))*pw,SY=v=>py+ph-v/28*ph;
  el(sv,'text',{x:px-58,y:18,class:'ttl'},'P* offset s vs move time (full simulation)');
- el(sv,'rect',{x:SX(Tmin),y:py,width:SX(694)-SX(Tmin),height:ph,fill:'#f4f5f7'});
- el(sv,'text',{x:SX(Tmin)+6,y:py+ph-22,class:'cap'},'beyond the');el(sv,'text',{x:SX(Tmin)+6,y:py+ph-8,class:'cap'},'limit');
- for(const v of [0,4,8,12]){el(sv,'line',{x1:px,y1:SY(v),x2:px+pw,y2:SY(v),stroke:RULE});el(sv,'text',{x:px-8,y:SY(v)+4,'text-anchor':'end',class:'cap'},v+' mm')}
- for(const T of [700,1000,1500,2000,3000])el(sv,'text',{x:SX(T),y:py+ph+18,'text-anchor':'middle',class:'cap'},T+' µs');
+ el(sv,'rect',{x:px,y:SY(25),width:pw,height:SY(0)-SY(25),fill:'#eef6f2'});el(sv,'text',{x:px+pw-6,y:SY(25)+14,'text-anchor':'end',class:'cap'},'25 mm L3 stage: s = 0–25 mm (lens 47.5–72.5 mm from the SLM)');
+ for(const [T,lab] of [[352,'GAEA limit'],[542,'PLUTO limit']]){el(sv,'line',{x1:SX(T),y1:py,x2:SX(T),y2:py+ph,stroke:MUTE,'stroke-dasharray':'4 4'});el(sv,'text',{x:SX(T)+4,y:py+ph-6,class:'cap'},lab)}
+ for(const v of [0,5,10,15,20,25]){el(sv,'line',{x1:px,y1:SY(v),x2:px+pw,y2:SY(v),stroke:RULE});el(sv,'text',{x:px-8,y:SY(v)+4,'text-anchor':'end',class:'cap'},v+' mm')}
+ for(const T of [400,600,1000,1500,2000,3000])el(sv,'text',{x:SX(T),y:py+ph+18,'text-anchor':'middle',class:'cap'},T+' µs');
  let p='';PD.rows.forEach((r,i)=>{p+=(i?'L':'M')+SX(r.T).toFixed(1)+' '+SY(r.s).toFixed(1)});el(sv,'path',{d:p,fill:'none',stroke:LAS,'stroke-width':2.5});
  PD.rows.forEach((r,i)=>el(sv,'circle',{cx:SX(r.T),cy:SY(r.s),r:i===k?7:3,fill:i===k?LAS:'#fff',stroke:LAS,'stroke-width':1.5}));
- el(sv,'text',{x:px+pw,y:py+ph+40,'text-anchor':'end',class:'cap'},'s falls roughly as 1/T: the hologram (and its outward deflection) is weaker for slower moves');
+ el(sv,'text',{x:px+pw,y:py+ph+40,'text-anchor':'end',class:'cap'},'s falls roughly as 1/T; practical limits on the 3D trap criterion: 542 µs (PLUTO-2.1), 352 µs (GAEA-2.1)');
  // ---- walk ----
  wk.innerHTML='';const qx=70,qw=690,qy=34,qh=170,wm=12,WX=t=>qx+t*qw,WY=w=>qy+qh/2-w/wm*qh/2;
  el(wk,'text',{x:qx-58,y:18,class:'ttl'},'Beam walk on the objective back aperture during the move');

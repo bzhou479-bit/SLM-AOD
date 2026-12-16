@@ -1,0 +1,16 @@
+352 s=25.30 mm walk(P*)=3.46 walk(P)=35.02 Dtrue=1011  check x(zh) vs xh at end: 6.161 / 6.413
+387 s=22.80 mm walk(P*)=2.97 walk(P)=28.99 Dtrue=937  check x(zh) vs xh at end: 6.227 / 6.413
+420 s=20.85 mm walk(P*)=2.61 walk(P)=24.96 Dtrue=886  check x(zh) vs xh at end: 6.265 / 6.413
+460 s=18.90 mm walk(P*)=2.29 walk(P)=21.37 Dtrue=840  check x(zh) vs xh at end: 6.295 / 6.413
+500 s=17.30 mm walk(P*)=2.04 walk(P)=18.69 Dtrue=806  check x(zh) vs xh at end: 6.315 / 6.413
+542 s=15.90 mm walk(P*)=1.82 walk(P)=16.53 Dtrue=778  check x(zh) vs xh at end: 6.331 / 6.413
+596 s=14.40 mm walk(P*)=1.61 walk(P)=14.38 Dtrue=750  check x(zh) vs xh at end: 6.345 / 6.413
+650 s=13.15 mm walk(P*)=1.45 walk(P)=12.73 Dtrue=728  check x(zh) vs xh at end: 6.355 / 6.413
+694 s=12.30 mm walk(P*)=1.32 walk(P)=11.65 Dtrue=714  check x(zh) vs xh at end: 6.361 / 6.413
+763 s=11.15 mm walk(P*)=1.18 walk(P)=10.27 Dtrue=696  check x(zh) vs xh at end: 6.368 / 6.413
+850 s=10.00 mm walk(P*)=1.04 walk(P)=8.95 Dtrue=678  check x(zh) vs xh at end: 6.375 / 6.413
+1000 s=8.45 mm walk(P*)=0.86 walk(P)=7.31 Dtrue=656  check x(zh) vs xh at end: 6.383 / 6.413
+1250 s=6.75 mm walk(P*)=0.67 walk(P)=5.61 Dtrue=633  check x(zh) vs xh at end: 6.391 / 6.413
+1600 s=5.25 mm walk(P*)=0.51 walk(P)=4.23 Dtrue=615  check x(zh) vs xh at end: 6.397 / 6.413
+2150 s=3.90 mm walk(P*)=0.37 walk(P)=3.05 Dtrue=599  check x(zh) vs xh at end: 6.402 / 6.413
+3000 s=2.80 mm walk(P*)=0.27 walk(P)=2.13 Dtrue=586  check x(zh) vs xh at end: 6.405 / 6.413

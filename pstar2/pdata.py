@@ -2,7 +2,7 @@ import os as _os; ROOT=_os.environ.get('SLMAOD_ROOT', _os.path.dirname(_os.path.
 import sys, json; sys.argv=['x']
 exec(open(ROOT+'/audit/prac.py').read().split("out={}")[0])
 c=CFG["GH_912_2.0_b20"]; S,sim,B=build(c); effT.B=B; lam=aodsim.LAM; Df=S.D_full()
-Ts=[694,725,763,800,850,925,1000,1100,1250,1400,1600,1850,2150,2500,3000]
+Ts=[352,387,420,460,500,542,596,650,694,763,850,1000,1250,1600,2150,3000]
 out=dict(d=S.d*1e3,beta=20,Mpost=S.M_post,fobj=S.f_obj*1e3,lam=lam*1e9,Mpre=S.M_pre,taus=list(taus),Ts=Ts,rows=[])
 for T in Ts:
     T_=T*1e-6; tr=Trajectory(S.B_eff(Df),T_); ph,sl=holo_tilted(S,tr,B,x); fn=holo_fn(x,ph)
