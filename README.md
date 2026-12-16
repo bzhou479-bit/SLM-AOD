@@ -115,6 +115,11 @@ Grid 0.05 zR x 0.05 w0 over +-6 zR, +-6 w0; saddle (dip) found by 8-neighbour co
 1% of a 1 mK trap is ~10 uK (~10 axial quanta); shallower dips are aperture ripple on a flat-topped spot, not a double
 well. The verdicts do not change between 0.5% and 2% (the secondary maximum never exceeds 42% before the SLM limit).
 Hologram slopes above ~700 rad/mm alias on the 4 um pupil grid (a comb of spots ~0.9 w0 apart): use FINE=1 below ~340 us.
+Fix 2026-12-16: the focusing integral now uses the lab pupil coordinate M_post*(xi + s*vx); before, the sheared coordinate
+put the beam up to ~18-24 mm off-axis and tilted every x-z map by up to ~1.3-1.7 rad. The split verdicts are unchanged (a
+shear keeps the maxima and saddles; rerun: results/scan4*.json, identical ratios); the atom-dynamics potentials (prof3.py)
+still have the old coordinate, so the heating numbers and waiting-trap mode frequencies below need a rerun.
+Worst instant of the 310 us move: figures/trap3d_worst_310us.png.
 
     cd atomdyn
     MODE=holo TS=350,400,450 python trapsplit.py            # CLIP=1 for the hard 15 mm AOD aperture

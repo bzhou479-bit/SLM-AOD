@@ -30,11 +30,11 @@ def evalT(T,ns=200):
     def pupil(t):
         Ep=pupil_tilt(sim,tr,t,fn,B); th=theta_P(S,tr.fdev(t)); u0=np.sin(th)/lam; vx=u0/np.sqrt(1/lam**2-u0**2)
         u0=vx/np.sqrt(1+vx**2)/lam; kz0=np.sqrt(1/lam**2-u0**2); kz=np.sqrt(np.maximum(1/lam**2-(sim.u+u0)**2,0))
-        return np.fft.ifft(np.fft.fft(Ep)*np.exp(2j*np.pi*s*(kz-kz0+sim.u*vx)))*(np.abs((sim.xi+s*vx)*S.M_post)<=RAP)
-    def J3(Es):
+        return np.fft.ifft(np.fft.fft(Ep)*np.exp(2j*np.pi*s*(kz-kz0+sim.u*vx)))*(np.abs((sim.xi+s*vx)*S.M_post)<=RAP), vx
+    def J3(Es,vx):
         n0=(sim.NP-sim.N)//2; F=np.zeros(sim.NP,complex); F[n0:n0+sim.N]=Es
         P=np.abs(np.fft.fftshift(np.fft.fft(np.fft.ifftshift(F))))**2; xc=(P*sim.xa).sum()/P.sum()
-        m=np.abs(Es)>1e-7*np.abs(Es).max(); E=Es[m]; X=Xo[m]
+        m=np.abs(Es)>1e-7*np.abs(Es).max(); E=Es[m]; X=(Xo+S.M_post*s*vx)[m]   # lab pupil coordinate M_post*(xi+s*vx)
         Pz=np.exp(-1j*np.pi*X[None,:]**2*(zg*S.zR)[:,None]/(lam*S.f_obj**2))*E[None,:]
         I=np.abs(Pz@np.exp(-2j*np.pi*np.outer(X,xc+xg*S.w0)/(lam*S.f_obj)))**2
         return I*Iy[:,None]
@@ -51,7 +51,7 @@ def evalT(T,ns=200):
                 else: hi_=c
             out.append((float(v[k]/v[0]),float((v[k]-lo_)/v[0]),float(zg[pk[k][0]]-zg[pk[0][0]]),float(xg[pk[k][1]]-xg[pk[0][1]])))
         return out
-    ts=np.linspace(0,T,ns); lob=[ratio(J3(pupil(t))) for t in ts]
+    ts=np.linspace(0,T,ns); lob=[ratio(J3(*pupil(t))) for t in ts]
     return dict(T=T,s=s,slope=slope,ts=ts.tolist(),lobes=lob)
 import json
 out={}
