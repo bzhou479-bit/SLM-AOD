@@ -117,8 +117,8 @@ well. The verdicts do not change between 0.5% and 2% (the secondary maximum neve
 Hologram slopes above ~700 rad/mm alias on the 4 um pupil grid (a comb of spots ~0.9 w0 apart): use FINE=1 below ~340 us.
 Fix 2026-12-16: the focusing integral now uses the lab pupil coordinate M_post*(xi + s*vx); before, the sheared coordinate
 put the beam up to ~18-24 mm off-axis and tilted every x-z map by up to ~1.3-1.7 rad. The split verdicts are unchanged (a
-shear keeps the maxima and saddles; rerun: results/scan4*.json, identical ratios); the atom-dynamics potentials (prof3.py)
-still have the old coordinate, so the heating numbers and waiting-trap mode frequencies below need a rerun.
+shear keeps the maxima and saddles; rerun: results/scan4*.json, identical ratios); prof3.py (atom dynamics) has the same fix and its
+results were rerun (results/dynL.json, 0.02 mK depth grid).
 Worst instant of the 310 us move: figures/trap3d_worst_310us.png.
 
     cd atomdyn
@@ -161,25 +161,23 @@ brightness swaps near tau = 0.16 and 0.85 - the reason a 1D "max over x" profile
     TS=694,763,900 python prof3.py          # ~3 min per T (CLIP=1 for the hard 15 mm AOD aperture: ~10 min per T)
     python dyn4.py "q_T*.npz"               # or "c_T*.npz" for the clipped runs; writes dyn4.json
 
-Results, 912 nm setup (G&H 4085, 2 mm SLM beam, 20 deg), full band, current hologram; energy in uK after the move
-at Uw = 0.5 / 1 / 2 mK and the worst over 0.5-2 mK (the energy is resonant in Uw, so design against the worst):
+Results (rerun 2026-12-16 with the lab pupil coordinate, `python dynL.py Lq_T*.npz`), 912 nm setup, full band; energy in uK
+after the move at Uw = 0.5 / 1 / 2 mK and the worst over 0.5-2 mK on a 0.02 mK grid (resonant in Uw: design against the worst):
 
 | T (us) | no AOD clip | worst | 15 mm AOD clip | worst |
 | --- | --- | --- | --- | --- |
-| <= 400 | lost at all depths | - | - | - |
-| 500 | lost / lost / 23 | lost below 1.4 mK | - | - |
-| 694 | 6 / 22 / 3 | 25 (lost <= 0.4 mK) | 28 / 1.3 / 0.0 | 28 (lost at 0.3 mK) |
-| 763 | 5 / 1 / 1 | 15 | 0.1 / 0.1 / 0.0 | 0.4 |
-| 800 | - | - | 0.6 / 0.0 / 0.0 | 0.6 |
-| 900 | 0.5 / 0.1 / 0.1 | 1.5 | 0.1 / 0.0 / 0.0 | 0.1 |
-| 1000 | 1.6 / 0.1 / 0.0 | 1.6 | 0.0 | 0.0 |
-| >= 1200 | < 0.1 | 0.1 | < 0.1 | < 0.1 |
+| 500 | lost / 6.5 / 26 | 43 (lost <= 0.5 mK) | - | - |
+| 694 | 6.1 / 7.2 / 6.9 | 14 | 1.5 / 0.1 / 0.0 | 3.3 |
+| 763 | 4.3 / 1.0 / 1.5 | 8.8 | 0.1 / 0.0 / 0.0 | 0.5 |
+| 800 | - | - | 0.1 / 0.0 / 0.0 | 0.4 |
+| 900 | 2.9 / 0.3 / 0.1 | 2.9 | 0.1 / 0.0 / 0.0 | 0.1 |
+| 1000 | 0.2 / 0.1 / 0.0 | 0.8 | 0.0 | 0.0 |
+| 1200 | 0.0 | 0.1 | - | - |
 
-Waiting trap: bottom +0.14-0.20 zR (0.2-0.3 um) from the static-trap focal plane and 0.4-0.6 um sideways from the spot
-centroid (RF calibration); normal-mode frequencies 0.64-0.70 (soft, mostly axial) and 0.65-0.75 (stiff, mostly radial)
-of an ideal Gaussian trap of the same depth. Peak intensity during the move 0.89-1.25 of the waiting trap.
-Caveats from the 2026-12-15 audit: the atom starts at rest; a single atom with a finite starting temperature (shot-to-shot
-spread of its initial motion) gains more energy and, at 0.5 mK with 30 uK, has a 2-6% loss probability at 763 us (none at
-900 us). Resonances are narrower than the 0.1 mK depth grid: on a 0.02 mK grid the worst case rises (900 us: 1.5 -> 6.5 uK).
-Results: `results/dyn4_noclip.json`, `results/dyn4_clip.json`. Not included: thermal initial motion (adds the same energy
+Waiting trap: bottom +0.12-0.23 zR (0.2-0.4 um) from the static-trap focal plane and 0.1-0.6 um sideways from the spot
+centroid (smaller for slower moves); normal-mode frequencies 0.66-0.71 (soft, mostly axial) and 0.64-0.74 (stiff, mostly
+radial) of an ideal Gaussian trap of the same depth. Peak intensity during the move 0.89-1.25 of the waiting trap
+(0.81-1.19 at 500 us).
+Caveat: the atom starts at rest; an atom with a finite starting temperature gains more on average and can be lost in shallow
+traps (estimated before the coordinate fix, not rerun). Not included: thermal initial motion (adds the same energy
 on average), circular objective aperture (separable model), RF-power ramps.
