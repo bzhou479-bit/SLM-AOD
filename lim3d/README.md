@@ -116,3 +116,11 @@ magnification; residual Dy = 36 (s − s_d) y0 / f_obj. T2 (L3–L4 focus, on th
 T1 (L1–L2 focus, f2 = 50 mm): F = f2²/(s_d − 1.67 mm); also shrinks the row footprint on the SLM to (52.5 mm − s_d)·4.18 mrad per row.
 rows_lens.py interpolates the rows.py results in Dy (the trap depends on the row only through Dy). Results: results/rows_lens.json,
 figures/yline_rows_912nm.png.
+
+## Tolerances on the 3D criterion (tolall.py, tolsum3d.py, clock.py), 2026-12-17
+`python tolall.py CASE [ERR ...]` scans one error at a time (L3 position ds, registration reg, drift as placed dd and
+re-mapped ddm, phase scale ps, x-scale xs, move time dT, SLM tilt db) for the cases in `CASES` (each design at 1.1 x its
+GAEA-2.1 limit, plus the checklist test moves 763 us and 449 us). Pass = 3D trap single and peak >= 0.2 at every instant.
+Results: results/tolall_CASE.json; table: `python tolsum3d.py`. `clock.py CASE` adds SLM clocking: each horizontal slice of
+the beam sees the hologram shifted by gamma*eta, slices are recombined into a 2D pupil and focused in 3D.
+These replace the retired line-focus tolerance scripts (audit/tol912.py, audit/tolS.py).

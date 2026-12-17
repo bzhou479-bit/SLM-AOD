@@ -1,0 +1,11 @@
+# docfix: worked examples, checks and figures on the current model (2026-12-17)
+- bg_example.py bg   : Background-page AA example (200 um AOD sweep in 200 us): plain, curvature-matched, tilt-corrected hologram, 3D trap
+- bg_example.py 4100 : Model 3 (G&H 4100) 3D trap at 140 / 70 / 50 us
+- misc3d.py fig      : SLM-page 8.2 figure (true trajectory and 3D trap path)
+- misc3d.py flat     : flat-SLM hologram on the tilted setup SLM
+- misc3d.py coma     : AOD phase cut to tilt + lens (8.4)
+- misc3d.py zero     : zero-slope point at the move start (8.6)
+- misc3d.py lens     : AOD-lens angle table (8.7)
+- misc3d.py lam      : wavelength-scaling check (Simulation results 6.1)
+- misc3d.py mask     : efficiency taper across the footprint (8.7)
+- docfigs.py, holofig.py : figures on the Simulation code and Background pages
