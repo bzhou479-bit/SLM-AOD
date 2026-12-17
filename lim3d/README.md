@@ -69,3 +69,20 @@ Setup tolerances at 1.1x the GAEA limit:
 | 200 um | -16 / +8 mm | -100 / +50 um | +-4 mm |
 
 Trap-limited is not atom-limited. The 200 um moves need a peak acceleration of 1–7.6e5 m/s², while a trap holds about 1.1e5 m/s² per mK of depth.
+
+## RF trajectory for a min-jerk atom (2026-12-17)
+
+The hologram deflection depends only on the beam position on the SLM, i.e. on the RF frequency, so the true atom position is a static map
+x = G(f). G itself depends on the chirp profile (the hologram cancels the AOD lens for the chirp rate at each position), so RF and hologram
+are solved together: f_k(t) -> hologram -> G_k(f) (simulated, atom x = f_obj (V + <angle>) / M_post) -> f_{k+1} = G_k^-1(min-jerk). Converges in ~6 iterations.
+
+| Setup, full band | min-jerk RF (before) | RF designed for a min-jerk atom |
+| --- | --- | --- |
+| 596 us: true distance, peak speed/avg, peak accel, max slope, lowest eta | 752 um, 2.06, 1.38e4 m/s^2, 263 rad/mm, 0.27 | 738 um, 1.875, 1.20e4, 243, 0.31 |
+| 387 us: same | 939 um, 2.24, 4.69e4, 520, 0.29 | 883 um, 1.876, 3.40e4, 441, 0.375 |
+| PLUTO-2.1 limit (eta >= 0.2) | 542 us, 772 um, 1.42 m/s | 505 us, 781 um, 1.55 m/s; trap single (side lobe 0.34, peak 0.42) |
+| GAEA-2.1 limit (eta >= 0.2) | 352 us, 998 um, 2.84 m/s | 309 us, 1022 um, 3.30 m/s; trap single but close (side lobe 0.48, peak 0.28) |
+
+Why: v_atom ~ A alpha + C alpha^2 (the hologram deflection changes at curvature x beam speed on the SLM, both ~ alpha), so a min-jerk RF gives a
+peaky atom speed. The designed RF chirps ~10% slower mid-move and faster near the ends; the hologram's end slope ~ integral alpha^2 dt drops.
+Files: `truemj.py` (design at 596/387 us), `tmj_limit.py`, `tmj_eval.py` (limits and trap checks), `tmj_fig.py` -> `figures/true_minjerk_387us.png`.
