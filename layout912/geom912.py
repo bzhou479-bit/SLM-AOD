@@ -9,8 +9,8 @@ th_c=lam*1e-3*fc/(va*1e-3)        # 0->1 order angle, rad  (lam in mm, va in mm/
 th_c=0.912e-6*fc/705.0
 th_a=0.912e-6*B/(2*705.0)          # half-band scan at AOD
 w_in=6.0                          # 1/e^2 radius at AOD (12 mm)
-f1,f2=300.0,50.0                  # T1: AC508-300-C, AC254-050-C
-f3,f4=100.0,600.0                 # T2: AC508-100-C, 2" f=600 achromat
+f1,f2=300.0,50.0                  # T1: AC508-300-B, AC254-050-B
+f3,f4=100.0,600.0                 # T2: AC508-100-B (flat side toward the SLM), f=600 achromat, 3" needed for GAEA-2.1 moves
 Mpre=f2/f1; th_h=th_a/Mpre; d=6.14/np.tan(th_h)
 beta=np.deg2rad(float(sys.argv[1]) if len(sys.argv)>1 else 20.0)
 s1=float(sys.argv[2]) if len(sys.argv)>2 else 60.0   # L3 -> M1
