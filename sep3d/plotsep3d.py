@@ -22,5 +22,5 @@ for n,v in d.items():
 a.axhline(2.25,c=T2,lw=.7,ls=':'); a.axhline(3.0,c=T2,lw=.7,ls=':'); a.text(29.5,2.0,'3w, 1.5 mm',ha='right',va='top',color=T2,fontsize=7); a.text(29.5,3.25,'3w, 2 mm',ha='right',color=T2,fontsize=7)
 a.set(title='Min. incident–reflected separation at P vs SLM tilt',xlabel='SLM tilt β (°)',ylabel='mm',ylim=(0,25),xlim=(4,30))
 a.text(0.02,0.97,'thick: with hologram deflection\nthin: without',transform=a.transAxes,va='top',fontsize=7,color=T2)
-f.suptitle('Hologram deflection, full band at the GAEA-2.1 practical limit (3D criterion, 912 nm). Blue AA, orange G&H; solid 1.5 mm, dashed 2 mm SLM beam',x=0.01,ha='left',fontsize=9)
+f.suptitle('Full band at the GAEA-2.1 limit (3D criterion, 912 nm). Blue AA, orange G&H; solid 1.5 mm, dashed 2 mm SLM beam',x=0.01,ha='left',fontsize=9)
 f.tight_layout(); f.savefig('fig_hologram_deflection_3d_912.png',dpi=150)
