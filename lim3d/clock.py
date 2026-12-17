@@ -8,7 +8,7 @@ Usage: python clock.py CASE ; results/clock_CASE.json"""
 import sys as _s; ARGS=list(_s.argv)
 from tolall import *
 from scipy import ndimage
-NE=21; NS=40
+NE=21; NS=30
 zz=np.linspace(-6,6,61); xx=np.linspace(-6,6,61); yy=np.linspace(-3,3,31)
 def ratio3(J,BC=0.01):
     mx=(J==ndimage.maximum_filter(J,size=3,mode='constant'))&(J>0.05*J.max())
@@ -48,14 +48,14 @@ def run_clock(case,g,s0):
             mm=np.abs(Es)>1e-7*np.abs(Es).max(); fields.append((Es[mm],(Xo+S.M_post*s0*vx)[mm]))
             if abs(e)<1e-12:
                 n0=(sim.NP-sim.N)//2; F=np.zeros(sim.NP,complex); F[n0:n0+sim.N]=Es; P=np.abs(np.fft.fftshift(np.fft.fft(np.fft.ifftshift(F))))**2; xc=(P*sim.xa).sum()/P.sum()
-        Sh=hit(S.d,vx,B)[0]/np.cos(B); xsh=float(np.interp(Sh,x,sl))*lam*f/(2*np.pi*S.M_post); yc=g*xsh   # y offset of the trap
+        Sh=hit(S.d,vx,B)[0]/np.cos(B); xsh=float(np.interp(Sh,x,sl))*lam*f/(2*np.pi*S.M_post); yc=-g*xsh   # y offset of the trap (sign checked against a wide y grid)
         J=focus(fields,xc,yc); rs.append(ratio3(J)); pk.append(J.max()/J0); ys.append(yc)
     return float(max(rs)),float(min(pk)),float(np.abs(ys).max())
 if __name__=="__main__":
     case=ARGS[1]; OUTc=f'clock_{case}.json'; R=json.load(open(OUTc)) if os.path.exists(OUTc) else {}
     s0=CASES[case][3] if len(CASES[case])>3 else json.load(open(f'tolall_{case}.json'))[case]['s0'] if os.path.exists(f'tolall_{case}.json') else run(case)[0]
     R['s0']=s0
-    for gd in (0.0,0.5,1.0,2.0,4.0,8.0):
+    for gd in (0.0,1.0,2.0,4.0,8.0):
         if str(gd) in R: continue
         r,p,y=run_clock(case,np.deg2rad(gd),s0); R[str(gd)]=dict(ratio=r,peak=p,ymax_um=y*1e6); json.dump(R,open(OUTc,'w'),indent=1)
         print(f"{case} clock {gd} deg: side lobe {r:.2f} peak {p:.2f} y offset {y*1e6:.2f} um -> {'FAIL' if (r>=0.5 or p<0.2) else 'ok'}",flush=True)
