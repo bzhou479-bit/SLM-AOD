@@ -1,0 +1,9 @@
+T=556 us s=14.5 mm samples=398 464s
+T=340 us s=23.1 mm samples=254 295s
+T=556 us s=15.4 mm samples=398 497s
+T=340 us s=26.4 mm samples=254 317s
+dc_T556.npz: E at 0.5/1/2 mK 68.2/12.6/0.0 uK; worst 0.5-2 mK 84.0 uK; lost (0.3-3 mK) at 0.3..0.34 mK (3 pts); waiting modes soft/stiff 0.69/0.65; bottom start z=+0.16 zR x=-0.75 w0, end z=+0.15 x=+0.80; peak during move 0.85-1.21
+c_T556.npz: E at 0.5/1/2 mK 24.0/12.8/0.7 uK; worst 0.5-2 mK 24.0 uK; lost (0.3-3 mK) at 0.3..0.34 mK (3 pts); waiting modes soft/stiff 0.71/0.66; bottom start z=+0.16 zR x=-0.68 w0, end z=+0.14 x=+0.75; peak during move 0.84-1.14
+dc_T340.npz: E at 0.5/1/2 mK 4019.8/28407.5/217.8 uK; worst 0.5-2 mK 461.3 uK; lost (0.3-3 mK) at 0.3..2.34 mK (90 pts); waiting modes soft/stiff 0.67/0.61; bottom start z=+0.13 zR x=-1.79 w0, end z=+0.11 x=+1.87; peak during move 0.70-1.11
+c_T340.npz: E at 0.5/1/2 mK 8421.2/24410.3/55502.3 uK; worst 0.5-2 mK nan uK; lost (0.3-3 mK) at 0.3..2.34 mK (103 pts); waiting modes soft/stiff 0.66/0.57; bottom start z=+0.10 zR x=-1.61 w0, end z=+0.10 x=+1.69; peak during move 0.78-1.12
+P2DONE

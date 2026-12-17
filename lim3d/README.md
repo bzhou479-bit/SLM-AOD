@@ -86,3 +86,15 @@ are solved together: f_k(t) -> hologram -> G_k(f) (simulated, atom x = f_obj (V 
 Why: v_atom ~ A alpha + C alpha^2 (the hologram deflection changes at curvature x beam speed on the SLM, both ~ alpha), so a min-jerk RF gives a
 peaky atom speed. The designed RF chirps ~10% slower mid-move and faster near the ends; the hologram's end slope ~ integral alpha^2 dt drops.
 Files: `truemj.py` (design at 596/387 us), `tmj_limit.py`, `tmj_eval.py` (limits and trap checks), `tmj_fig.py` -> `figures/true_minjerk_387us.png`.
+
+### Tolerances and heating with the designed RF (2026-12-17)
+
+`tmj_save.py` stores the designed f(t) (smoothed: min-jerk + sin^2(pi tau) sum_k a_k sin(k pi tau), k = 1..10; residual <= 0.1 um at the atoms),
+`tmj_tol.py` scans the first T2 lens (ds), registration and drift at the 10%-margin operating points (pass: side lobe < 0.5 and peak >= 0.2),
+`atomdyn/profD.py` (DESIGN=1) and `atomdyn/dynD.py` run the classical-atom heating check; `atomdyn/dyn4.py` now takes the AOD-sweep acceleration
+from the designed f(t) for `d*` files (it was hard-wired to min-jerk).
+
+| Operating point | T2 lens ds | Registration | Drift | Heating, atom from rest (no clip / 15 mm AOD clip) |
+| --- | --- | --- | --- | --- |
+| PLUTO, 556 us | -8 / +4 mm | +-200 um | +-4 mm | <= 27 / <= 84 uK over 0.5-3 mK, lost <= 0.34 mK (min-jerk RF: <= 25 / <= 24 uK) |
+| GAEA, 340 us | -4 / +2 mm | +-200 um | +-2 mm | lost <= 1.64 / <= 2.34 mK (min-jerk RF: <= 2.74 / <= 2.34 mK) |

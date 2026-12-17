@@ -9,12 +9,18 @@ def simulate(f,Uw_mK,thold=150e-6,dt=2e-8,static=False):
     ts,zr,xr,J,w0,zR,T,xc,s=load(f)
     if static: J=np.repeat(J[:1],len(ts),0)
     Uw=np.asarray(Uw_mK)*1e-3*kB; n=len(ts); dts=ts[1]-ts[0]; Kz=Uw/(m*zR**2); Kx=Uw/(m*w0**2); axc=xc.derivative(2)
+    import os as _o; base=_o.path.basename(f); fpp=None
+    if base.startswith('d'):     # RF designed for a min-jerk atom: AOD-sweep acceleration from the designed f(t), x_AOD = DNOM f_dev / B
+        root=_o.path.dirname(_o.path.dirname(_o.path.abspath(__file__))); zf=np.load(f"{root}/lim3d/results/tmj_f_T{T*1e6:.0f}.npz")
+        fpp=CubicSpline(zf["tau"]*float(zf["T"]),zf["f"]).derivative(2); Bd=float(zf["B"])
     SP=[RectBivariateSpline(zr,xr,J[i]) for i in range(n)]
     def grad(i,zq,xq): return SP[i].ev(zq,xq,dx=1), SP[i].ev(zq,xq,dy=1)
     def acc(zq,xq,t):
         k=min(max((t-ts[0])/dts,0),n-1.000001); i=int(k); a=k-i; j=min(i+1,n-1)
         gz1,gx1=grad(i,zq,xq); gz2,gx2=grad(j,zq,xq); gz=(1-a)*gz1+a*gz2; gx=(1-a)*gx1+a*gx2
-        tau=t/T; anom=DNOM/T**2*(60*tau-180*tau**2+120*tau**3) if (0<=tau<=1 and not static) else 0.0
+        tau=t/T
+        if fpp is None: anom=DNOM/T**2*(60*tau-180*tau**2+120*tau**3) if (0<=tau<=1 and not static) else 0.0
+        else: anom=DNOM*float(fpp(t))/Bd if (0<=tau<=1 and not static) else 0.0
         fr=-((axc(min(max(t,ts[0]),ts[-1])) if not static else 0.0)+anom)/w0
         return Kz*gz, Kx*gx+fr
     def bottom(i):
@@ -29,7 +35,7 @@ def simulate(f,Uw_mK,thold=150e-6,dt=2e-8,static=False):
         a4=acc(zq+dt*(vz+.5*dt*a2[0]),xq+dt*(vx+.5*dt*a2[1]),t+dt)
         zq,xq,vz,vx=(zq+dt*(vz+dt/6*(a1[0]+a2[0]+a3[0])), xq+dt*(vx+dt/6*(a1[1]+a2[1]+a3[1])),
                      vz+dt/6*(a1[0]+2*a2[0]+2*a3[0]+a4[0]), vx+dt/6*(a1[1]+2*a2[1]+2*a3[1]+a4[1]))
-        t+=dt; lost|=(np.abs(zq)>4.8)|(np.abs(xq)>3.8)
+        t+=dt; lost|=(np.abs(zq)>zr.max()-0.2)|(np.abs(xq)>xr.max()-0.2)
     _,Jm=bottom(n-1)
     Ez=0.5*m*(vz*zR)**2; Ex=0.5*m*(vx*w0)**2; Ep=Uw*(Jm-SP[n-1].ev(zq,xq))
     E=(Ez+Ex+Ep)/kB*1e6

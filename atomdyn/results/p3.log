@@ -1,0 +1,5 @@
+T=340 us s=23.1 mm samples=254 77s
+T=340 us s=26.4 mm samples=254 76s
+dwq_T340.npz: E at 0.5/1/2 mK 2521.6/4698.9/104.8 uK; worst 0.5-2 mK 537.4 uK; lost (0.3-3 mK) at 0.3..1.64 mK (68 pts); waiting modes soft/stiff 0.67/0.60; bottom start z=+0.11 zR x=-1.97 w0, end z=+0.13 x=+2.07; peak during move 0.69-1.18
+wq_T340.npz: E at 0.5/1/2 mK 4215.8/13078.4/239642.6 uK; worst 0.5-2 mK nan uK; lost (0.3-3 mK) at 0.3..2.74 mK (123 pts); waiting modes soft/stiff 0.65/0.56; bottom start z=+0.10 zR x=-1.72 w0, end z=+0.13 x=+1.86; peak during move 0.77-1.16
+P3DONE

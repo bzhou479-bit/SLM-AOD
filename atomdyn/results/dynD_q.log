@@ -1,0 +1,4 @@
+dq_T556.npz: E at 0.5/1/2 mK 26.1/7.7/24.9 uK; worst 0.5-2 mK 27.3 uK; lost (0.3-3 mK) at 0.3..0.32 mK (2 pts); waiting modes soft/stiff 0.70/0.66; bottom start z=+0.16 zR x=-0.87 w0, end z=+0.16 x=+0.92; peak during move 0.84-1.29
+q_T556.npz: E at 0.5/1/2 mK 11.0/13.9/18.4 uK; worst 0.5-2 mK 25.2 uK; lost (0.3-3 mK) at 0.3..0.34 mK (3 pts); waiting modes soft/stiff 0.70/0.67; bottom start z=+0.16 zR x=-0.77 w0, end z=+0.17 x=+0.86; peak during move 0.83-1.21
+dq_T340.npz: E at 0.5/1/2 mK 2743.6/30030.4/19.9 uK; worst 0.5-2 mK 228.3 uK; lost (0.3-3 mK) at 0.3..1.64 mK (68 pts); waiting modes soft/stiff 0.67/0.60; bottom start z=+0.11 zR x=-1.98 w0, end z=+0.13 x=+2.08; peak during move 0.70-1.19
+q_T340.npz: E at 0.5/1/2 mK 9158.9/22987.0/70703.8 uK; worst 0.5-2 mK nan uK; lost (0.3-3 mK) at 0.3..2.74 mK (123 pts); waiting modes soft/stiff 0.65/0.56; bottom start z=+0.10 zR x=-1.72 w0, end z=+0.13 x=+1.86; peak during move 0.77-1.16

@@ -1,0 +1,5 @@
+T=556 us s=14.5 mm samples=398 135s
+T=340 us s=23.1 mm samples=254 77s
+dq_T556.npz: E at 0.5/1/2 mK 17.3/9.7/26.4 uK; worst 0.5-2 mK 26.8 uK; lost (0.3-3 mK) at 0.3..0.32 mK (2 pts); waiting modes soft/stiff 0.70/0.66; bottom start z=+0.16 zR x=-0.87 w0, end z=+0.16 x=+0.92; peak during move 0.84-1.29
+dq_T340.npz: E at 0.5/1/2 mK 4055.7/32633.9/104.8 uK; worst 0.5-2 mK 537.4 uK; lost (0.3-3 mK) at 0.3..1.64 mK (68 pts); waiting modes soft/stiff 0.67/0.60; bottom start z=+0.11 zR x=-1.97 w0, end z=+0.13 x=+2.07; peak during move 0.69-1.18
+P1DONE
