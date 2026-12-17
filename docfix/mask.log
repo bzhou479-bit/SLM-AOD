@@ -1,0 +1,3 @@
+setup full band 542 us, PLUTO {'plain_phase': {'rmax': 0.3007382148389533, 'peak_min': 0.4498187820336433}, 'masked': {'rmax': 0.3081359065879715, 'peak_min': 0.44906614315125243}, 'dx_um': 0.04637021635777957}
+setup full band 352 us, GAEA {'plain_phase': {'rmax': 0.41420572037049763, 'peak_min': 0.332377013682688}, 'masked': {'rmax': 0.41780615724841413, 'peak_min': 0.3314329787380495}, 'dx_um': 0.04462248721345602}
+AA 1.5 mm full band 314 us, PLUTO {'plain_phase': {'rmax': 0.10610624746672363, 'peak_min': 0.5496487114418517}, 'masked': {'rmax': 0.10947057654928039, 'peak_min': 0.5409776526275051}, 'dx_um': 0.01283904662213774}

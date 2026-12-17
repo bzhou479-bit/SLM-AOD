@@ -85,3 +85,37 @@ if 'lam' in ARGS:   # wavelength-scaling check on the 3D model: same move time a
         for k in (k1,k2):
             r=split_test(k,"full",T,NS=120); out[f"{k}@{T*1e6:.0f}"]=r; print(k,T,round(r['rmax'],3),round(r['peak_min'],3),round(r['s']*1e3,1),round(r['Dtrue']*1e6),flush=True)
     res['lam']=out; save()
+if 'mask' in ARGS:   # 8.7: efficiency taper across the footprint (amplitude sqrt(eta(S))) with RF power renormalized per instant
+    out={}
+    for lab,key,T,dX,p in (("setup full band 542 us, PLUTO",  "GH_912_2.0_b20",542e-6,10e-6,8e-6),("setup full band 352 us, GAEA","GH_912_2.0_b20",352e-6,4e-6,3.74e-6),
+                           ("AA 1.5 mm full band 314 us, PLUTO","AA_912_1.5",314e-6,10e-6,8e-6)):
+        c,S,sim,B=getsim(key,False); lam=c[3]; D=S.D_full(); tr=Trajectory(S.B_eff(D),T); ph,sl=holo_tilted(S,tr,B,x)
+        if float(np.abs(sl).max())>550e3: c,S,sim,B=getsim(key,True)
+        L=2*np.pi/np.maximum(np.abs(sl),1e-9); eta=np.clip(1-dX/L,0,1)**2
+        fa=holo_fn(x,ph); fm=lambda q: np.interp(q,x,ph)-0.5j*np.log(np.maximum(np.interp(q,x,eta),1e-12))
+        res_={}
+        for nm,fn in (("plain_phase",fa),("masked",fm)):
+            Xo=S.M_post*sim.xi; s=None
+            C=[];A=[];V=[]
+            for tau in taus:
+                t=tau*T; Ep=pupil_tilt(sim,tr,t,fa,B); I=abs(Ep)**2; F=abs(np.fft.fft(Ep))**2
+                th=theta_P(S,tr.fdev(t)); u0=np.sin(th)/lam; vx=u0/np.sqrt(1/lam**2-u0**2)
+                C.append((I*sim.xi).sum()/I.sum()); A.append(lam*(F*sim.u).sum()/F.sum()); V.append(vx)
+            C,A,V=map(np.array,(C,A,V)); ss=np.linspace(0,S.d,451); s=float(ss[np.argmin([np.abs(C+q*(V+A)).max() for q in ss])])
+            g=sim.gauss.astype(complex); m=np.abs(g)>1e-7*np.abs(g).max()
+            J0=(np.abs((np.exp(-1j*np.pi*Xo[m][None,:]**2*(zg*S.zR)[:,None]/(lam*S.f_obj**2))*g[m][None,:])@np.exp(-2j*np.pi*np.outer(Xo[m],xg*S.w0)/(lam*S.f_obj)))**2*Iy[:,None]).max()
+            rs=[];pk=[];xc_=[]
+            for t in np.linspace(0,T,81):
+                Ep=pupil_tilt(sim,tr,t,fn,B); th=theta_P(S,tr.fdev(t)); u0=np.sin(th)/lam; vx=u0/np.sqrt(1/lam**2-u0**2)
+                Ep=Ep*np.sqrt((abs(g)**2).sum()/(abs(Ep)**2).sum())       # RF feedforward: same power per instant
+                u0=vx/np.sqrt(1+vx**2)/lam; kz0=np.sqrt(1/lam**2-u0**2); kz=np.sqrt(np.maximum(1/lam**2-(sim.u+u0)**2,0))
+                Es=np.fft.ifft(np.fft.fft(Ep)*np.exp(2j*np.pi*s*(kz-kz0+sim.u*vx)))*(np.abs((sim.xi+s*vx)*S.M_post)<=RAP)
+                n0=(sim.NP-sim.N)//2; F=np.zeros(sim.NP,complex); F[n0:n0+sim.N]=Es; P=np.abs(np.fft.fftshift(np.fft.fft(np.fft.ifftshift(F))))**2; xc=(P*sim.xa).sum()/P.sum()
+                mm=np.abs(Es)>1e-7*np.abs(Es).max(); E=Es[mm]; X=(Xo+S.M_post*s*vx)[mm]
+                J=np.abs((np.exp(-1j*np.pi*X[None,:]**2*(zg*S.zR)[:,None]/(lam*S.f_obj**2))*E[None,:])@np.exp(-2j*np.pi*np.outer(X,xc+xg*S.w0)/(lam*S.f_obj)))**2*Iy[:,None]
+                rs.append(ratio(J)); pk.append(J.max()/J0); xc_.append(xc)
+            res_[nm]=dict(rmax=float(max(rs)),peak_min=float(min(pk)),xc=xc_)
+        dx=float(np.abs(np.array(res_['masked']['xc'])-np.array(res_['plain_phase']['xc'])).max())
+        out[lab]={k:{kk:vv for kk,vv in v.items() if kk!='xc'} for k,v in res_.items()}; out[lab]['dx_um']=dx*1e6
+        print(lab,out[lab],flush=True)
+    res['mask']=out; save()
