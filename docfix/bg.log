@@ -1,0 +1,4 @@
+plain {'s': 0.0, 'rmax': 0.981, 'peak_min': 0.081, 'mid_ratio': 0.0, 'mid_peak': 0.081, 'mid_zb': -0.1, 'zb_maxabs': 0.85, 'shift': [2.3154844416664913e-09, -2.3156892001895443e-09]}
+curv_matched {'s': 0.02, 'rmax': 0.533, 'peak_min': 0.168, 'mid_ratio': 0.0, 'mid_peak': 0.168, 'mid_zb': -0.1, 'zb_maxabs': 0.3, 'shift': [-3.482507152445048e-05, 3.565264998399309e-05]}
+tilt_corrected {'s': 0.029, 'rmax': 0.163, 'peak_min': 0.529, 'mid_ratio': 0.0, 'mid_peak': 0.533, 'mid_zb': 0.0, 'zb_maxabs': 0.2, 'shift': [-5.83006777213221e-05, 6.008717294370531e-05]}
+{'Beff': 19852905.24361042, 'alpha': np.float64(186120986611.02542), 'FP': np.float64(0.15556666670663824), 'cap': np.float64(0.532274080597321), 'dz_plain_zR': np.float64(12.455495663774522)}
