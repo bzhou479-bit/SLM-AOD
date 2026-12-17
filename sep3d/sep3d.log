@@ -1,0 +1,10 @@
+AA 1.5 mm | PLUTO: T 314 us defl -2.65/+2.67 deg; sep min 9.8 mm (no kick 13.1); bmin 7.25 (5.75); walk P 28.9 mm; s 28.0 walk P* 2.35 mm; shift -85/+89 um
+AA 1.5 mm | GAEA: T 216 us defl -5.53/+5.60 deg; sep min 6.1 mm (no kick 13.1); bmin 8.5 (5.75); walk P 59.9 mm; s 40.6 walk P* 5.58 mm; shift -177/+180 um
+AA 2 mm | PLUTO: T 199 us defl -2.68/+2.70 deg; sep min 17.1 mm (no kick 21.6); bmin 6.0 (4.75); walk P 28.8 mm; s 44.5 walk P* 2.17 mm; shift -115/+119 um
+AA 2 mm | GAEA: T 161 us defl -4.22/+4.26 deg; sep min 14.5 mm (no kick 21.6); bmin 6.75 (4.75); walk P 44.3 mm; s 51.1 walk P* 5.92 mm; shift -180/+181 um
+G&H 1.5 mm | PLUTO: T 896 us defl -2.51/+2.54 deg; sep min 6.6 mm (no kick 8.4); bmin 12.0 (10.75); walk P 16.5 mm; s 9.6 walk P* 1.82 mm; shift -79/+88 um
+G&H 1.5 mm | GAEA: T 546 us defl -5.24/+5.34 deg; sep min 4.8 mm (no kick 8.4); bmin 13.25 (10.75); walk P 35.6 mm; s 16.3 walk P* 3.48 mm; shift -164/+187 um
+G&H 2 mm | PLUTO: T 542 us defl -2.55/+2.57 deg; sep min 12.9 mm (no kick 15.3); bmin 9.75 (8.5); walk P 16.1 mm; s 16.0 walk P* 1.60 mm; shift -107/+117 um
+G&H 2 mm | GAEA: T 346 us defl -5.39/+5.49 deg; sep min 10.3 mm (no kick 15.3); bmin 11.25 (8.5); walk P 35.1 mm; s 25.8 walk P* 3.09 mm; shift -225/+252 um
+G&H 2 mm, 20° (setup) | PLUTO: T 542 us defl -2.47/+2.51 deg; sep min 22.1 mm (no kick 24.4); bmin 9.75 (8.5); walk P 16.5 mm; s 15.9 walk P* 1.85 mm; shift -106/+119 um
+G&H 2 mm, 20° (setup) | GAEA: T 352 us defl -5.05/+5.18 deg; sep min 19.7 mm (no kick 24.4); bmin 11.0 (8.5); walk P 35.0 mm; s 25.3 walk P* 3.47 mm; shift -214/+249 um
