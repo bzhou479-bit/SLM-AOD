@@ -2,7 +2,8 @@
 Usage: python tmj_limit.py PLUTO|GAEA"""
 import sys as _s; ARGS=list(_s.argv)
 from truemj import *
-SLMS=dict(PLUTO=dict(dX=10e-6,Tlo=380e-6,Thi=560e-6,nyq=np.pi/8e-6),GAEA=dict(dX=4e-6,Tlo=285e-6,Thi=352e-6,nyq=np.pi/3.74e-6))
+SLMS=dict(PLUTO=dict(dX=10e-6,Tlo=380e-6,Thi=560e-6,nyq=np.pi/8e-6),GAEA=dict(dX=4e-6,Tlo=285e-6,Thi=352e-6,nyq=np.pi/3.74e-6),
+          GAEAv=dict(dX=3.6e-6,Tlo=250e-6,Thi=310e-6,nyq=np.pi/3.74e-6))   # GAEAv: flyback from the vendor binary-grating fit (2026-12-18)
 cfg=SLMS[ARGS[1]]
 def design_tr(T,iters=6,NS=61):
     c,S,sim,B=getsim(KEY,False); lam=c[3]; Bf=S.B_eff(S.D_full()); taus=np.linspace(0,1,NS); f=Bf*(S_mj(tg)-0.5)
@@ -41,7 +42,7 @@ res=dict(slm=ARGS[1]); lo,hi=cfg["Tlo"],cfg["Thi"]
 def emin(T):
     tr,S,B,Xs,sl=design_tr(T); e=eta_traj(S,tr,B,cfg["dX"],np.linspace(0,1,81)); return float(e.min()),tr,Xs,sl
 elo=emin(lo)[0]; ehi=emin(hi)[0]; print(ARGS[1],"bracket",lo,elo,hi,ehi,flush=True)
-for i in range(5 if ARGS[1]=="GAEA" else 7):
+for i in range(5 if ARGS[1].startswith("GAEA") else 7):
     mid=np.sqrt(lo*hi); e=emin(mid)[0]; print(" ",mid*1e6,e,flush=True)
     if e>=0.2: hi=mid
     else: lo=mid
