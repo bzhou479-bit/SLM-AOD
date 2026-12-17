@@ -1,0 +1,12 @@
+556 y0=   0 um: Dy= 0.00 mm, side lobe 0.29, min peak 0.48 (waiting 0.55), bottom z -0.13..+0.30 zR, y-y0 -0.000..+0.000 um, x path vs row 0 max 0.000 um
+556 y0=  20 um: Dy= 0.64 mm, side lobe 0.29, min peak 0.48 (waiting 0.55), bottom z -0.13..+0.30 zR, y-y0 -0.011..+0.011 um, x path vs row 0 max 0.041 um
+556 y0=  40 um: Dy= 1.29 mm, side lobe 0.29, min peak 0.47 (waiting 0.54), bottom z -0.12..+0.28 zR, y-y0 -0.021..+0.021 um, x path vs row 0 max 0.041 um
+556 y0=  60 um: Dy= 1.93 mm, side lobe 0.29, min peak 0.47 (waiting 0.53), bottom z -0.10..+0.26 zR, y-y0 -0.032..+0.005 um, x path vs row 0 max 0.048 um
+556 y0=  80 um: Dy= 2.57 mm, side lobe 0.28, min peak 0.45 (waiting 0.51), bottom z -0.08..+0.24 zR, y-y0 -0.043..+0.006 um, x path vs row 0 max 0.044 um
+556 y0= 100 um: Dy= 3.22 mm, side lobe 0.28, min peak 0.44 (waiting 0.49), bottom z -0.08..+0.42 zR, y-y0 -0.101..+0.007 um, x path vs row 0 max 0.072 um
+556 y0= 120 um: Dy= 3.86 mm, side lobe 0.27, min peak 0.42 (waiting 0.46), bottom z -0.06..+0.44 zR, y-y0 -0.120..+0.008 um, x path vs row 0 max 0.086 um
+556 y0= 140 um: Dy= 4.50 mm, side lobe 0.27, min peak 0.40 (waiting 0.43), bottom z -0.05..+0.42 zR, y-y0 -0.137..+0.009 um, x path vs row 0 max 0.086 um
+556 y0= 160 um: Dy= 5.15 mm, side lobe 0.26, min peak 0.37 (waiting 0.40), bottom z -0.04..+0.41 zR, y-y0 -0.154..+0.010 um, x path vs row 0 max 0.086 um
+556 y0= 180 um: Dy= 5.79 mm, side lobe 0.25, min peak 0.34 (waiting 0.36), bottom z -0.04..+0.60 zR, y-y0 -0.249..+0.010 um, x path vs row 0 max 0.166 um
+556 y0= 200 um: Dy= 6.43 mm, side lobe 0.24, min peak 0.30 (waiting 0.32), bottom z -0.03..+0.58 zR, y-y0 -0.274..+0.010 um, x path vs row 0 max 0.165 um
+DONE

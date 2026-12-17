@@ -98,3 +98,21 @@ from the designed f(t) for `d*` files (it was hard-wired to min-jerk).
 | --- | --- | --- | --- | --- |
 | PLUTO, 556 us | -8 / +4 mm | +-200 um | +-4 mm | <= 27 / <= 84 uK over 0.5-3 mK, lost <= 0.34 mK (min-jerk RF: <= 25 / <= 24 uK) |
 | GAEA, 340 us | -4 / +2 mm | +-200 um | +-2 mm | lost <= 1.64 / <= 2.34 mK (min-jerk RF: <= 2.74 / <= 2.34 mK) |
+
+## Static Y line moved in parallel by the X AOD (rows.py, rows_lens.py)
+Y AOD drives a static comb (10 µm pitch at the atoms = 0.539 MHz; 30 MHz band ≈ 55 rows); the X AOD moves every row together.
+The 1D hologram gives every row the same X correction. The only row-dependent effect is a static pupil offset
+Dy = 36 (s − 1.67 mm) y0 / f_obj on the objective aperture (T2 images P*, not the Y pivot), which clips the beam and tilts the trap
+axis by asin(Dy/f_obj). x-path spread between rows ≤ 0.5 µm, bottom y offset ≤ 0.6 µm, side lobe slightly lower at the edges.
+
+| operating point | rows (depth ≥ 0.2, single, on panel) | rows, ≥ 90 % depth of row 0 | rows, tilt ≤ 10° |
+|---|---|---|---|
+| GAEA 340 µs, s = 23.2 mm | 25 (depth-limited) | 13 | 9 |
+| PLUTO 556 µs, s = 14.5 mm | 31 (panel) | 21 | 15 |
+| 763 µs min-jerk, s = 11.2 mm | 31 (panel) | 29 | 21 |
+
+Fix: a Y-only cylindrical field lens at an intermediate focus moves the Y pivot image to s_d without changing focus or
+magnification; residual Dy = 36 (s − s_d) y0 / f_obj. T2 (L3–L4 focus, on the L3/L4 stage): F = 1e4 mm²/(s_d − 1.67 mm).
+T1 (L1–L2 focus, f2 = 50 mm): F = f2²/(s_d − 1.67 mm); also shrinks the row footprint on the SLM to (52.5 mm − s_d)·4.18 mrad per row.
+rows_lens.py interpolates the rows.py results in Dy (the trap depends on the row only through Dy). Results: results/rows_lens.json,
+figures/yline_rows_912nm.png.
