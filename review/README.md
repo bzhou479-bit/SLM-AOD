@@ -6,3 +6,8 @@ Checks of things the paraxial model leaves out.
   with the stop at P*: tangential/sagittal focus vs field angle (field curvature, astigmatism)
   and chief-ray exit angle (pupil aberration -> beam walk on the objective BFP), both orientations.
 - `power.py`: Cs trap depth per power at 912 nm (D1+D2, counter-rotating terms), scattering, SLM load.
+- `t2lens.py` -> `t2lens.npz`: per chief-ray angle at P*: BFP landing shift and x/y focus shifts for L3 as built
+  (curved side toward the SLM) and flipped, L4 = same form scaled to f = 600 mm.
+- `lim3d/realt2.py`: 3D trap test with these tables (L3 position re-optimized), configs ideal / built / flipped /
+  fixed (flipped + hologram x-curvature that removes the x-y astigmatism). Results: `lim3d/results/realt2_*.json`,
+  summary `python lim3d/realt2_sum.py` (run from lim3d/results).
