@@ -69,16 +69,12 @@ if which in('all','B'):
     f.savefig(f'{OUT}/story_before_after.png',dpi=160,bbox_inches='tight'); plt.close(f); print('B done',Jp.max()/I0,Jh.max()/I0,Jw.max()/I0,'xfocus',zw[np.argmax((Jp*np.sqrt(1+zw**2)[:,None]).max(1))])
 # ---------- C: speed ----------
 if which in('all','C'):
-    rows=[("Plain AOD (any distance ≤ 557 µm)",0.113,"4.9 ms for the 557 µm band",GR),
-          ("SLM, PLUTO-2.1",1.42,"542 µs for 772 µm",BL),("SLM, PLUTO-2.1, RF shaped for the atom",1.55,"505 µs for 781 µm",BL),
-          ("SLM, GAEA-2.1",2.84,"352 µs for 998 µm",BL),("SLM, GAEA-2.1, RF shaped for the atom",3.30,"309 µs for 1022 µm",BL)]
-    rows2=[("Plain AOD",0.113,"1.8 ms",GR),("SLM, either panel",1.85,"108 µs",BL)]
-    f,ax=plt.subplots(1,2,figsize=(11.5,2.9),gridspec_kw=dict(width_ratios=[1.6,1]))
-    for a,R,ti in ((ax[0],rows,'Full-band move (whole RF band; the SLM moves the atom farther)'),(ax[1],rows2,'True 200 µm move')):
-        y=np.arange(len(R))[::-1]
-        for yi,(lab,v,note,cc) in zip(y,R):
-            a.barh(yi,v,height=0.62,color=cc); a.text(v+0.05,yi,f'{v:.2f} m/s · {note}',va='center',fontsize=8.5,color=TXT)
-        a.set_yticks(y); a.set_yticklabels([r[0] for r in R]); a.set_xlim(0,4.6); a.set_xlabel('average atom speed (m/s)')
-        a.tick_params(axis='y',length=0); a.spines['left'].set_visible(False); a.set_title(ti); a.grid(axis='x',color='#eeeeee'); a.set_axisbelow(True)
-    f.text(0.01,0.005,'Speed limits on the 3D trap criterion (trap single and ≥ 0.2 of ideal at every instant), SLM endpoint efficiency ≥ 0.2, pixel Nyquist. Setup: G&H 4085, 912 nm, 2 mm SLM beam, 20°. GAEA-2.1 at the 4 µm design flyback width.',fontsize=7.5,color=TX2)
-    f.tight_layout(rect=(0,0.05,1,1)); f.savefig(f'{OUT}/story_speed.png',dpi=160); plt.close(f); print('C done')
+    # full-band moves only; values are in the table below the figure on the hub
+    rows=[("Plain AOD",0.113,GR),("PLUTO-2.1",1.42,BL),("PLUTO-2.1, shaped RF",1.55,BL),("GAEA-2.1",2.84,BL),("GAEA-2.1, shaped RF",3.30,BL)]
+    f,a=plt.subplots(figsize=(6.4,3.0))
+    y=np.arange(len(rows))[::-1]
+    for yi,(lab,v,cc) in zip(y,rows): a.barh(yi,v,height=0.6,color=cc)
+    a.set_yticks(y); a.set_yticklabels([r[0] for r in rows]); a.set_xlim(0,3.6)
+    a.set_xlabel('average atom speed (m/s)'); a.set_ylabel('full-band move')
+    a.tick_params(axis='y',length=0); a.spines['left'].set_visible(False); a.grid(axis='x',color='#eeeeee'); a.set_axisbelow(True)
+    f.tight_layout(); f.savefig(f'{OUT}/story_speed.png',dpi=160); plt.close(f); print('C done')
