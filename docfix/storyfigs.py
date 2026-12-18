@@ -49,12 +49,12 @@ if which in('all','B'):
         n0=(sim2.NP-sim2.N)//2; F=np.zeros(sim2.NP,complex); F[n0:n0+sim2.N]=Es; P=np.abs(np.fft.fftshift(np.fft.fft(np.fft.ifftshift(F))))**2; xc=(P*sim2.xa).sum()/P.sum()
         mm=np.abs(Es)>1e-7*np.abs(Es).max(); E=Es[mm]; Xp=(Xo+S2.M_post*s*vx)[mm]
         return np.abs((np.exp(-1j*np.pi*Xp[None,:]**2*(zz*S2.zR)[:,None]/(lam*S2.f_obj**2))*E[None,:])@np.exp(-2j*np.pi*np.outer(Xp,xc+xg*S2.w0)/(lam*S2.f_obj)))**2/np.sqrt(1+zz**2)[:,None]
-    g=sim2.gauss.astype(complex); m=np.abs(g)>1e-7*np.abs(g).max(); zn=np.linspace(-5,5,201); zw=np.linspace(-32,32,321)
+    g=sim2.gauss.astype(complex); m=np.abs(g)>1e-7*np.abs(g).max(); zn=np.linspace(-5,5,201); zw=np.linspace(-50,50,501)
     J0=np.abs((np.exp(-1j*np.pi*Xo[m][None,:]**2*(zn*S2.zR)[:,None]/(lam*S2.f_obj**2))*g[m][None,:])@np.exp(-2j*np.pi*np.outer(Xo[m],xg*S2.w0)/(lam*S2.f_obj)))**2/np.sqrt(1+zn**2)[:,None]
     I0=J0.max()
     Jp=tmap(lambda q:0*q,0.0,0.5*T,zw); Jh=tmap(holo_fn(x,ph),22.8e-3,0.5*T,zn); Jw=tmap(holo_fn(x,ph),22.8e-3,0.12*T,zn)
     f,ax=plt.subplots(1,4,figsize=(11.5,3.4),gridspec_kw=dict(width_ratios=[1,1.25,1,1]))
-    panels=[(J0,zn,'Ideal static trap','reference'),(Jp,zw,'Plain AOD, mid-move','x focus ≈25 z_R away: no trap left (peak %.2f)'),(Jh,zn,'With the hologram, mid-move','single; peak %.2f'),(Jw,zn,'With the hologram, worst instant','single; peak %.2f')]
+    panels=[(J0,zn,'Ideal static trap','reference'),(Jp,zw,'Plain AOD, mid-move','trap split along z; peak %.2f'),(Jh,zn,'With the hologram, mid-move','single; peak %.2f'),(Jw,zn,'With the hologram, worst instant','single; peak %.2f')]
     for a,(J,zz,ti,sub) in zip(ax,panels):
         sc=1.0 if J.max()/I0>0.2 else 1/(J.max()/I0)
         im_=a.pcolormesh(xg,zz,J/I0*sc,shading='auto',cmap='magma',vmin=0,vmax=1); a.set_title(ti)
@@ -63,10 +63,10 @@ if which in('all','B'):
         a.set(xlabel='x, move direction (w₀)'); a.text(0.03,0.97,(sub%(J.max()/I0)) if '%' in sub else sub,transform=a.transAxes,va='top',color='white',fontsize=8.5)
         a.spines[:].set_visible(False)
     ax[0].set_ylabel('z, beam axis (z_R)')
-    ax[1].text(0.03,0.04,'note: z range ±32 z_R',transform=ax[1].transAxes,color='white',fontsize=7.5)
+    ax[1].text(0.03,0.04,'note: z range ±50 z_R',transform=ax[1].transAxes,color='white',fontsize=7.5)
     cb=f.colorbar(im,ax=ax,fraction=0.015,pad=0.01); cb.set_label('intensity / ideal peak')
     f.text(0.01,-0.06,'Setup at the GAEA-2.1 operating point: full band (937 µm true distance) in 387 µs, 3D trap = scan-axis x–z intensity × static y factor, same laser power in all panels.',fontsize=7.5,color=TX2)
-    f.savefig(f'{OUT}/story_before_after.png',dpi=160,bbox_inches='tight'); plt.close(f); print('B done',Jp.max()/I0,Jh.max()/I0,Jw.max()/I0)
+    f.savefig(f'{OUT}/story_before_after.png',dpi=160,bbox_inches='tight'); plt.close(f); print('B done',Jp.max()/I0,Jh.max()/I0,Jw.max()/I0,'xfocus',zw[np.argmax((Jp*np.sqrt(1+zw**2)[:,None]).max(1))])
 # ---------- C: speed ----------
 if which in('all','C'):
     rows=[("Plain AOD (any distance ≤ 557 µm)",0.113,"4.9 ms for the 557 µm band",GR),
