@@ -9,7 +9,7 @@ Focus: paraxial Fresnel/Debye through objective f_obj with pupil coordinate X = 
 import numpy as np
 from dataclasses import dataclass, field
 
-LAM = 1.06e-6
+LAM = 0.912e-6
 
 
 @dataclass
@@ -22,7 +22,7 @@ class System:
     M_post: float      # P -> objective pupil magnification
     d: float           # drift P -> SLM (m)
     f_obj: float = 14.36e-3
-    w_slm: float = 0.75e-3   # 1/e amplitude half-width at P/SLM
+    w_slm: float = 1.0e-3   # 1/e amplitude half-width at P/SLM
     clip: bool = False       # hard AOD aperture clip
 
     @property
