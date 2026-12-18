@@ -3,14 +3,34 @@
 Cs tweezer transport: a static SLM hologram cancels the cylindrical lens an AOD makes when its RF is chirped.
 Results are documented on the Notion pages "Cylindrical Lensing Correction".
 
-> **Speed criterion (2026-12-16): the 3D trap criterion, in `lim3d/`.** The 3D trap must stay single at every instant (Caltech's
+> **Speed criterion (2026-12-16): the 3D trap criterion, in `simulations/lim3d/`.** The 3D trap must stay single at every instant (Caltech's
 > no-split test on the real trap) and keep a peak of at least 0.2 of ideal. On top of that, the SLM endpoint efficiency must be at
 > least 0.2 and the hologram slope must stay within the pixel Nyquist limit. Both SLMs (PLUTO-2.1 and GAEA-2.1) are evaluated, and
-> the plain AOD is judged by the same test. Results and tolerances: `lim3d/README.md`.
-> The 2 zR line-focus rule in `audit/prac.py`, `tol*.py`, `tolS.py`, the 4100 comparison and `endfix/` is **retired**. The
+> the plain AOD is judged by the same test. Results and tolerances: `simulations/lim3d/README.md`.
+> The 2 zR line-focus rule in `core/audit/prac.py`, `tol*.py`, `tolS.py`, the 4100 comparison and `simulations/endfix/` is **retired**. The
 > "focus shift" z there is the brightest point of the 1D scan-axis intensity. For the corrected beam that is a flat plateau near
 > the move ends and does not tell whether the trap splits. Those scripts remain as the simulator core (`prac.met`, `build`, `CFG`)
-> that `lim3d/` builds on. Heating (atom dynamics, `atomdyn/`) is a separate check and is not part of the criterion.
+> that `simulations/lim3d/` builds on. Heating (atom dynamics, `simulations/atomdyn/`) is a separate check and is not part of the criterion.
+
+## Repository layout
+
+| Folder | What is in it |
+| --- | --- |
+| `core/tilt2/` | Simulator core: AOD phase, propagation to the tilted SLM, hologram, focusing (`aodsim.py`, `tiltsim.py`, `effT.py`) |
+| `core/audit/` | Design table `CFG` and `build` (`prac.py`) used by everything; older line-focus scripts (retired 2 zR rule) |
+| `simulations/lim3d/` | Speed limits on the 3D trap criterion, tolerances, RF shaped for the atom, L3/L4 stage, static Y line, real T2 lenses |
+| `simulations/atomdyn/` | Trap-splitting calibration and classical Cs atom dynamics (heating, loss) |
+| `simulations/sep/`, `sep3d/`, `sep912/` | Hologram deflection, beam separation, minimum SLM tilt, P\* and pupil walk |
+| `simulations/pix/`, `aoi/` | SLM pixelation; LC response vs angle of incidence |
+| `simulations/mc/` | Monte Carlo of the Caltech plain-AOD experiment (cross-check) |
+| `simulations/endfix/` | Plan-B endpoint focus correction (retired) |
+| `checks/review/` | Design review: real-lens ray trace, paraxial and aperture-shape checks |
+| `checks/vendor/` | Fit of the Holoeye binary-grating data (flyback width) |
+| `checks/misc/` | Time-origin and axial-kick checks |
+| `figures/docfix/` | Figures and Notion page tables (`tables/`) |
+| `figures/anim3d/`, `aodphase/`, `pstar2/`, `viz/`, `video2/` | Interactive HTML animations and videos |
+| `figures/layout912/`, `seq/` | Setup layout and schematic (PowerPoint), timing diagram |
+| `tools/align/` | Alignment helpers for the bench (Notion: Alignment guide) |
 
 ## Setup
 
@@ -31,23 +51,23 @@ Run these from inside the folder named (several scripts load prac.py from the cu
 
 | Task | Command | Output |
 | --- | --- | --- |
-| Practical speed limits, 3D criterion (current) | `python lim3d/summary.py` (inputs from `lim3d/slmlim.py`, `worker.py`, `job3.py`; see `lim3d/README.md`) | `lim3d/results/summary.txt` |
-| Old line-focus limits (retired 2 zR rule) | `cd audit && python prac.py GH_912_2.0_b20:full` (configs in `CFG`; `:200` for true 200 um moves; several args allowed) | printed + `prac_*.json`; minutes per design |
-| L3 motorized stage (L4 following) | `python lim3d/stage.py gaea,test` | `lim3d/results/stage_*.json` |
-| Tolerance scans | `cd audit && python tol912.py GH20_full` (see the names at the bottom of tol912.py) | `tol912_*.json`; summarize with `python tolsum2.py` |
-| First T2 lens (P*) tolerance | `cd audit && python tolS.py GH_912_2.0` | `tolS_*.json` |
-| Efficiency limits vs flyback width | `cd tilt2 && python effT.py`; `cd audit && python etaGH.py` / `etaAA.py` | json tables |
-| Hologram deflection, separation, pupil walk, P* | `cd sep912 && python sep912.py`; `cd sep && python pstar.py` | `sep912.json`, printed |
-| AOD aperture clipping check | `cd audit && python clipchk3.py` | printed (~10 min) |
-| G&H 4100 longitudinal AOD | `cd audit && K=GH4100 python gh4100.py` | printed + json |
-| Pixelation | `cd pix && python pix.py && python pixlim.py` | `pix.json`, `pixlim.json` |
-| LC angle-of-incidence model | `cd aoi && python lc.py` | printed |
-| Monte Carlo survival | `cd mc && python cmp.py` | printed |
-| Time-origin and axial-kick checks | `cd checks && python time_origin_check.py`, `python axial_kick_estimate.py` | printed |
+| Practical speed limits, 3D criterion (current) | `python simulations/lim3d/summary.py` (inputs from `simulations/lim3d/slmlim.py`, `worker.py`, `job3.py`; see `simulations/lim3d/README.md`) | `simulations/lim3d/results/summary.txt` |
+| Old line-focus limits (retired 2 zR rule) | `cd core/audit && python prac.py GH_912_2.0_b20:full` (configs in `CFG`; `:200` for true 200 um moves; several args allowed) | printed + `prac_*.json`; minutes per design |
+| L3 motorized stage (L4 following) | `python simulations/lim3d/stage.py gaea,test` | `simulations/lim3d/results/stage_*.json` |
+| Tolerance scans | `cd core/audit && python tol912.py GH20_full` (see the names at the bottom of tol912.py) | `tol912_*.json`; summarize with `python tolsum2.py` |
+| First T2 lens (P*) tolerance | `cd core/audit && python tolS.py GH_912_2.0` | `tolS_*.json` |
+| Efficiency limits vs flyback width | `cd core/tilt2 && python effT.py`; `cd core/audit && python etaGH.py` / `etaAA.py` | json tables |
+| Hologram deflection, separation, pupil walk, P* | `cd simulations/sep912 && python sep912.py`; `cd simulations/sep && python pstar.py` | `sep912.json`, printed |
+| AOD aperture clipping check | `cd core/audit && python clipchk3.py` | printed (~10 min) |
+| G&H 4100 longitudinal AOD | `cd core/audit && K=GH4100 python gh4100.py` | printed + json |
+| Pixelation | `cd simulations/pix && python pix.py && python pixlim.py` | `pix.json`, `pixlim.json` |
+| LC angle-of-incidence model | `cd simulations/aoi && python lc.py` | printed |
+| Monte Carlo survival | `cd simulations/mc && python cmp.py` | printed |
+| Time-origin and axial-kick checks | `cd checks/misc && python time_origin_check.py`, `python axial_kick_estimate.py` | printed |
 
 ## Using the simulator directly
 
-    import sys; sys.path.insert(0, 'tilt2')
+    import sys; sys.path.insert(0, 'core/tilt2')
     import aodsim; from tiltsim import *          # System, Trajectory, Sim, holo_tilted, pupil_tilt, run_tilt
     aodsim.LAM = 912e-9                            # set the wavelength before building anything
     S = mk("GH", 912e-9, 2e-3)                     # G&H, 2 mm SLM beam (d chosen for a +-6.14 mm sweep)
@@ -64,7 +84,7 @@ Run these from inside the folder named (several scripts load prac.py from the cu
 
 | Folder | Rebuild |
 | --- | --- |
-| anim3d (current, 3D trap): hologram widget + beam sweep animation | `python animdata.py 763,596,387` (data, ~3 min per move), then `python build.py 387` → `hologram_3d_trap_912nm.html`, `AOD_beam_sweep_on_SLM_912nm.html` (loop) and `stage.html` (for filming with `video2/render.py`) |
+| anim3d (current, 3D trap): hologram widget + beam sweep animation | `python animdata.py 763,596,387` (data, ~3 min per move), then `python build.py 387` → `hologram_3d_trap_912nm.html`, `AOD_beam_sweep_on_SLM_912nm.html` (loop) and `stage.html` (for filming with `figures/video2/render.py`) |
 | viz, video2 (old, line-focus metric) | superseded by anim3d (2026-12-16) |
 | aodphase (AOD chirp phase) | edit `body.js`, then `python build.py` |
 | pstar2 (P* vs move time) | `python pdata.py` (~6 min, 352–3000 µs), then `python build.py` |
@@ -81,20 +101,20 @@ Bundles named `*_2026-12-1x.py` in audit are concatenated copies kept in the Cla
 
 ## Known model limits
 
-1D scan-axis model (atomdyn/ multiplies it by an ideal Gaussian for the static-tone axis, separable pupil); paraxial
+1D scan-axis model (simulations/atomdyn/ multiplies it by an ideal Gaussian for the static-tone axis, separable pupil); paraxial
 objective; flyback width assumed (10 um); no AOD-aperture clip except in clipchk*.py and atomdyn (CLIP=1);
-checks/axial_kick_estimate.py is superseded by atomdyn/.
+checks/axial_kick_estimate.py is superseded by simulations/atomdyn/.
 
-## Plan B: hologram correction for the waiting-trap focus (endfix/, 2026-12-15) - SUPERSEDED
+## Plan B: hologram correction for the waiting-trap focus (simulations/endfix/, 2026-12-15) - SUPERSEDED
 
-Superseded by atomdyn/: its premise (+1.52 / +1.22 zR waiting offset) is the line-focus metric. The real trap bottom of the
+Superseded by simulations/atomdyn/: its premise (+1.52 / +1.22 zR waiting offset) is the line-focus metric. The real trap bottom of the
 waiting trap is only +0.14-0.20 zR from the static-trap plane (static tone on the other axis), so no hologram change is
 needed. Kept for reference only.
 
 The current hologram leaves the moving trap +1.52 / +1.22 zR from the nominal focal plane while it waits at the start / end
 of the 763 us move (the 2 mm SLM beam overlaps hologram regions written for the start of the acceleration).
-endfix/ adds a zero-net-curvature correction within about +-3 mm of each waiting position on the SLM.
-Run everything from inside endfix/.
+simulations/endfix/ adds a zero-net-curvature correction within about +-3 mm of each waiting position on the SLM.
+Run everything from inside simulations/endfix/.
 
 | Task | Command | Output |
 | --- | --- | --- |
@@ -110,7 +130,7 @@ Result (763 us, 912 nm setup): waiting focus +0.02 / +0.02 zR, worst |z| during 
 largest focus change from the waiting position 2.00 zR (base 3.36), waiting depth 0.57 / 0.59 (base 0.68 / 0.67),
 efficiency and phase slope unchanged, waiting positions shift +0.47 / -0.88 um. Valid for the 763 us move only.
 
-## Trap-limited speed (atomdyn/trapsplit.py, 2026-12-15)
+## Trap-limited speed (simulations/atomdyn/trapsplit.py, 2026-12-15)
 
 Criterion (Caltech's, applied to the trap the atom sees): at every instant of the move the 3D trap intensity
 - scan-axis x-z intensity from the full model (AOD, tilted-SLM hologram, T2 imaging P*, 20 mm objective aperture)
@@ -126,7 +146,7 @@ shear keeps the maxima and saddles; rerun: results/scan4*.json, identical ratios
 results were rerun (results/dynL.json, 0.02 mK depth grid).
 Worst instant of the 310 us move: figures/trap3d_worst_310us.png.
 
-    cd atomdyn
+    cd simulations/atomdyn
     MODE=holo TS=350,400,450 python trapsplit.py            # CLIP=1 for the hard 15 mm AOD aperture
     FINE=1 SUF=_310 MODE=holo TS=310 python trapsplit.py    # near the SLM Nyquist limit
     MODE=plain TS=4500,5000 python trapsplit.py             # calibration: plain AOD
@@ -152,7 +172,7 @@ Results, 912 nm setup (G&H 4085, 2 mm SLM beam, 20 deg), full band:
   dX = 2 / 4 / 6 um (0.52 / 0.32 / 0.17 at 400 us). And a trap that does not split can still move faster than the atom
   can follow (see the atom-dynamics section).
 
-## Atom dynamics (separate heating check, not the speed criterion; atomdyn/, 2026-12-15)
+## Atom dynamics (separate heating check, not the speed criterion; simulations/atomdyn/, 2026-12-15)
 
 `prof3.py` computes the 2D (x, z) focal intensity of the moving trap for the hologram designed for each move time T
 (P* re-optimized per T), every ~1.5 us, in a frame that follows the spot centroid. `dyn3.py` / `dyn4.py` multiply it by
@@ -162,7 +182,7 @@ accelerations. Output: energy above the final trap bottom 150 us after the move.
 halving the time sampling changes nothing. `glitch.py` shows the two hot spots (about 1.3 um apart, offset in z) whose
 brightness swaps near tau = 0.16 and 0.85 - the reason a 1D "max over x" profile is unusable.
 
-    cd atomdyn
+    cd simulations/atomdyn
     TS=694,763,900 python prof3.py          # ~3 min per T (CLIP=1 for the hard 15 mm AOD aperture: ~10 min per T)
     python dyn4.py "q_T*.npz"               # or "c_T*.npz" for the clipped runs; writes dyn4.json
 

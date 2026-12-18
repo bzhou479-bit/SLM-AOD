@@ -5,8 +5,8 @@ import os, sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 T_us = float(sys.argv[1]) if len(sys.argv) > 1 else 763.0
 sys.argv = ['x']
-os.chdir(os.path.join(ROOT, 'audit'))
-__file__ = os.path.join(ROOT, 'audit', 'prac.py')          # so prac.py finds the core folder
+os.chdir(os.path.join(ROOT,'core','audit'))
+__file__ = os.path.join(ROOT,'core','audit', 'prac.py')          # so prac.py finds the core folder
 exec(open('prac.py').read().split("out={}")[0])
 
 S, sim, B = build(CFG["GH_912_2.0_b20"]); effT.B = B
